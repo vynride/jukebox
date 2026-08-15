@@ -23,6 +23,13 @@ import { nextTrackId, preferCassettes, randomTrackId } from "../lib/catalog";
 import { elapsedAt, loopPosition } from "../lib/sync/clock";
 
 const PORT = Number(process.env.PORT ?? 4600);
+/**
+ * Interface to bind. Defaults to every interface, which is what you want on a
+ * laptop where you may open the app from your phone on the same wifi. Behind
+ * a reverse proxy set HOST=127.0.0.1 so the app is reachable only through
+ * that proxy and never directly from the internet.
+ */
+const HOST = process.env.HOST ?? "0.0.0.0";
 const ROOT = resolve(import.meta.dirname, "..");
 const DIST_DIR = join(ROOT, "dist");
 const AUDIO_DIR = join(ROOT, "public", "audio"); // committed royalty-free loops
@@ -490,8 +497,8 @@ server.on("upgrade", (req, socket, head) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`Ghar Se Door chalu hai → http://localhost:${PORT}  (ws on /ws)`);
+server.listen(PORT, HOST, () => {
+  console.log(`Ghar Se Door chalu hai → http://${HOST}:${PORT}  (ws on /ws)`);
   if (!existsSync(DIST_DIR)) {
     console.log(`note: dist/ missing — run \`npm run build\` first (or use \`npm run dev\` for HMR)`);
   }
