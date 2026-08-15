@@ -4,6 +4,8 @@
  */
 import { SyncedSocket, type StationStateMsg, type StationSummary } from "./net";
 import { Player } from "./player";
+import { enhanceSelect } from "./dropdown";
+import { Tick } from "./tick";
 import { slugify } from "../lib/station-slug";
 
 // ── Service worker: hand-written, lives at public/sw.js, committed. ────────
@@ -38,6 +40,17 @@ const trackSelect = $<HTMLSelectElement>("track-select");
 const eventLogEl = $("event-log");
 const connStatusEl = $("conn-status");
 const wallClockEl = $("wall-clock");
+
+// ── Themed dropdowns ───────────────────────────────────────────────────────
+// The native popup takes neither the site's type nor its paper, and its
+// options fire no hover events, so each select is drawn as a listbox in front
+// of the real (still authoritative) element. The detent tick borrows the
+// player's AudioContext — no second context, and silent until the first tap
+// has unlocked it.
+const tick = new Tick(() => player.context());
+enhanceSelect(createVibe, tick);
+enhanceSelect(createTrack, tick);
+const trackDropdown = enhanceSelect(trackSelect, tick);
 
 let currentState: StationStateMsg | null = null;
 /** The slug we arrived on, if this page load came in on a station link. */
@@ -77,7 +90,11 @@ function renderStations(list: StationSummary[]): void {
         </button>
         <span class="lineup-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `${s.listeners} listening` : "empty"}</span>`;
     li.querySelector(".lineup-title")!.textContent = s.name;
-    li.querySelector("button")!.addEventListener("click", () => {
+    const btn = li.querySelector("button")!;
+    // the lineup is a list you sweep down, same as an open dropdown, so it
+    // gets the same detent under the pointer
+    btn.addEventListener("pointerenter", () => tick.play());
+    btn.addEventListener("click", () => {
       console.log(`[ui] join click: ${s.name}`);
       unlockAudio(); // the click is our user gesture: unlock the AudioContext
       socket.joinStation(s.name);
@@ -95,7 +112,9 @@ function renderStations(list: StationSummary[]): void {
         <span class="lineup-plus" aria-hidden="true">+</span><span class="lineup-title">create your own station</span>
       </button>
       <span class="lineup-meta">name it after wherever you are</span>`;
-  create.querySelector("button")!.addEventListener("click", () => {
+  const createBtn = create.querySelector("button")!;
+  createBtn.addEventListener("pointerenter", () => tick.play());
+  createBtn.addEventListener("click", () => {
     unlockAudio(); // same user gesture, so audio is ready when the station starts
     showCreate();
     createName.focus();
@@ -241,6 +260,7 @@ function showStation(state: StationStateMsg): void {
   const track = socket.catalog.find((t) => t.id === state.trackId);
   trackTitleEl.textContent = track?.title ?? state.trackId;
   trackSelect.value = state.trackId;
+  trackDropdown.sync(); // set in code, so the drawn trigger has to be told
   renderListeners(state.members);
 }
 

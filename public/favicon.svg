@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Ghar Se Door.
+
+       घ — the first letter of घर से दूर, taken as an outline from the site's
+       own Devanagari face (public/fonts/yatra-one-devanagari.woff2), so the
+       tab mark is set in the same type as the wordmark rather than in
+       whatever the OS would have substituted. Colours are the page's: night
+       ground, ticket cream, and the amber rule the panels are ruled with.
+
+       Outline, not text: a <text> element would render in a fallback face on
+       any machine without Yatra One installed, which is every machine. -->
+  <rect width="32" height="32" rx="5" fill="#0b0e1a"/>
+  <path fill="#f5ecd8" transform="translate(7.515 20.988) scale(0.02407 -0.02407)"
+        d="M-11 523V619H716V523H631V-55L507 1V114Q473 83 431.5 62.5Q390 42 353.5 34.5Q317 27 285.5 30.5Q254 34 237 50Q135 142 105 178Q84 203 108.5 239.0Q133 275 183 309Q140 329 112.0 359.5Q84 390 88.5 435.0Q93 480 150 523ZM325 364 399 287Q309 271 243.0 220.0Q177 169 221 127Q242 105 282.5 114.5Q323 124 366.0 149.0Q409 174 449.0 215.0Q489 256 507 298V523H322Q262 500 224.0 467.0Q186 434 182.0 398.5Q178 363 223 333Q289 367 325 364Z"/>
+  <rect x="9" y="26.6" width="14" height="1.8" rx="0.9" fill="#f2c230"/>
+</svg>

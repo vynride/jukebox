@@ -23,6 +23,14 @@ export class Player {
   /** Bumped on every playStation call; stale async completions bail out. */
   private generation = 0;
 
+  /**
+   * The context if one already exists, else null. Never creates one, so UI
+   * sound (a hover tick) can ask for it without tripping the autoplay policy.
+   */
+  context(): AudioContext | null {
+    return this.ctx;
+  }
+
   /** Must be called from a user gesture (browser autoplay policy). */
   ensureContext(): AudioContext {
     if (!this.ctx) {

@@ -8,6 +8,11 @@
       name="description"
       content="Ghar Se Door (घर से दूर): synchronized listening stations for everyone who left home."
     />
+    <!-- घ set in the site's own Yatra One (see public/favicon.svg). The PNG is
+         the fallback for browsers that do not take SVG icons. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <meta name="theme-color" content="#0b0e1a" />
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -52,10 +57,10 @@
             <span id="listeners" class="listeners">1 listening</span>
           </p>
           <p class="station-actions">
-            <label class="changer">
-              <span class="changer-label">track</span>
-              <select id="track-select"></select>
-            </label>
+            <span class="changer">
+              <span class="changer-label" id="track-select-label">track</span>
+              <select id="track-select" aria-labelledby="track-select-label" title="track"></select>
+            </span>
             <button id="leave-btn" class="leave-link" type="button">back to all stations</button>
           </p>
         </div>
@@ -81,18 +86,21 @@
               <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
             </label>
             <div class="field-row">
-              <label class="field">
-                <span class="field-label">vibe</span>
-                <select id="create-vibe" title="vibe">
+              <!-- Not <label>-wrapped: these selects are drawn as listboxes
+                   (src/dropdown.ts), and a label would forward clicks on the
+                   drawn rows back to the hidden native control. -->
+              <div class="field">
+                <span class="field-label" id="create-vibe-label">vibe</span>
+                <select id="create-vibe" aria-labelledby="create-vibe-label" title="vibe">
                   <option value="warm">window seat · rain</option>
                   <option value="warm-night">night bus · one light</option>
                   <option value="moody">train window · dusk</option>
                 </select>
-              </label>
-              <label class="field">
-                <span class="field-label">first track</span>
-                <select id="create-track" title="track"></select>
-              </label>
+              </div>
+              <div class="field">
+                <span class="field-label" id="create-track-label">first track</span>
+                <select id="create-track" aria-labelledby="create-track-label" title="track"></select>
+              </div>
             </div>
             <div class="create-actions">
               <button type="submit" class="go">create &amp; join</button>
