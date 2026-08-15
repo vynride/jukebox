@@ -63,15 +63,14 @@ function renderStations(list: StationSummary[]): void {
   // Festival-lineup wall: each station is a big type line set straight on
   // the backdrop; the NAME is the click target (no separate join button).
   stationListEl.replaceChildren(
-    ...list.map((s, i) => {
+    ...list.map((s) => {
       const li = document.createElement("li");
-      li.className = `lineup-entry lineup-tier-${(i % 3) + 1} vibe-${s.vibe}`;
-      const label = s.listeners === 1 ? "1 log" : `${s.listeners} log`;
+      li.className = `lineup-entry vibe-${s.vibe}`;
       li.innerHTML = `
         <button class="lineup-name" type="button">
           <span class="lineup-title"></span>${s.listeners > 0 ? `<sup class="lineup-count">${s.listeners}</sup>` : ""}
         </button>
-        <span class="lineup-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `${label} door se sun rahe hain` : "dabba khaali hai"}</span>`;
+        <span class="lineup-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `${s.listeners} listening` : "empty"}</span>`;
       li.querySelector(".lineup-title")!.textContent = s.name;
       li.querySelector("button")!.addEventListener("click", () => {
         console.log(`[ui] join click: ${s.name}`);
@@ -121,7 +120,7 @@ function showStation(state: StationStateMsg): void {
 
 function renderListeners(members: string[]): void {
   const n = members.length;
-  listenersEl.textContent = n === 1 ? "abhi akele ho — 1 log" : `${n} log door se sun rahe hain`;
+  listenersEl.textContent = n === 1 ? "1 listening — just you" : `${n} listening`;
 }
 
 function logEvent(text: string, kind: "join" | "leave" | "info"): void {
@@ -143,7 +142,7 @@ function fmtMs(ms: number, tenths = false): string {
 // ── Socket events ──────────────────────────────────────────────────────────
 
 socket.on("hello", ({ stations }) => {
-  connStatusEl.textContent = `PNR ${socket.clientId} · coach SL · status: sun rahe hain`;
+  connStatusEl.textContent = `connected · you are ${socket.clientId}`;
   fillTrackSelects();
   renderStations(stations);
   // Shareable station links: /#/s/<name> tunes straight into that station.
@@ -163,7 +162,7 @@ socket.on("synced", ({ offsetMs, rttMs }) => {
 socket.on("station-state", (state) => {
   currentState = state;
   // Join complete — clear any "resyncing…" status left by the reconnect path.
-  connStatusEl.textContent = `PNR ${socket.clientId} · coach SL · status: sun rahe hain`;
+  connStatusEl.textContent = `connected · station: ${state.name}`;
   showStation(state);
   const track = socket.catalog.find((t) => t.id === state.trackId);
   if (!track) return;
@@ -177,13 +176,13 @@ socket.on("station-state", (state) => {
 socket.on("member-joined", ({ clientId, members }) => {
   renderListeners(members);
   if (currentState) currentState.members = members;
-  logEvent(`${clientId} chadh gaya`, "join");
+  logEvent(`${clientId} joined`, "join");
 });
 
 socket.on("member-left", ({ clientId, members }) => {
   renderListeners(members);
   if (currentState) currentState.members = members;
-  logEvent(`${clientId} utar gaya`, "leave");
+  logEvent(`${clientId} left`, "leave");
 });
 
 socket.on("error", ({ message }) => logEvent(message, "info"));

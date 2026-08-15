@@ -146,7 +146,7 @@ files never enter git; they're your cassettes, plugged into the shared deck.
 
 - **Two windows, one station:** join the same station in two browser windows;
   the `position` readout (top of the deck) ticks the same value in both. The
-  listeners line ("sab sun rahe hain — 2 log") is real membership.
+  listeners line ("2 listening") is real membership.
 - **Late join:** start one window, wait ~20s, join from a second — it enters
   mid-track at the station's position, not at 0:00.
 - **Simulated drop:** DevTools → Network → Offline (or kill the wifi) in one

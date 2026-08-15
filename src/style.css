@@ -99,13 +99,18 @@ body.skin-moody {
   margin: 0;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 body {
   font-family: var(--font-body);
   background: #0b0e1a;
   color: var(--paper);
   min-height: 100vh;
-  padding: 1.6rem clamp(1rem, 5vw, 4.5rem) 5rem;
+  padding: 1.25rem clamp(1rem, 5vw, 4.5rem) 5.5rem;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 /* The window. Photo under a night-blue scrim (not black) so it stays warm;
@@ -144,8 +149,13 @@ body::before {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: clamp(2rem, 5vw, 3.6rem);
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-bottom: clamp(1.6rem, 5vw, 3.6rem);
+}
+
+.masthead-main {
+  min-width: 0;
 }
 
 /* painted station-name-board Devanagari, in the board yellow */
@@ -163,13 +173,14 @@ body::before {
 .wordmark {
   font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-size: clamp(2.2rem, 9vw, 5rem);
   line-height: 0.95;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--paper);
   margin-top: 0.3rem;
   text-shadow: 0.04em 0.03em 0 var(--rust);
+  overflow-wrap: anywhere;
 }
 
 .tagline {
@@ -185,6 +196,23 @@ body::before {
   flex-direction: column;
   align-items: flex-end;
   gap: 0.35rem;
+  margin-left: auto;
+}
+
+/* phones: the clock stays top-right beside the wordmark instead of dropping
+   under the tagline; the wordmark keeps the room it needs */
+@media (max-width: 560px) {
+  .masthead {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .masthead-main {
+    flex: 1 1 auto;
+  }
+  .wall-clock {
+    font-size: 0.95rem;
+    margin-top: 0.15rem;
+  }
 }
 
 /* the coach clock — a touch off-level, like it's taped up */
@@ -197,12 +225,6 @@ body::before {
   border-bottom: 1px solid var(--rule);
   padding-bottom: 0.2rem;
   white-space: nowrap;
-}
-
-.masthead-note {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--paper-soft);
 }
 
 /* ── ruled headings: a chart line with the rule running off it ─────────── */
@@ -237,35 +259,34 @@ body::before {
   max-width: 60rem;
 }
 
+/* one row per station: name left, meta right — meta drops under the name
+   when the row is too narrow, never overflows */
 .lineup-entry {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.2rem 1.2rem;
-  padding: 0.55rem 0;
+  gap: 0.15rem 1.2rem;
+  padding: 0.45rem 0;
   border-bottom: 1px solid var(--rule); /* chart rules, not card boxes */
 }
 
-/* tiered like a route board — the hero stop largest, lines drifting */
-.lineup-tier-1 .lineup-name { font-size: clamp(2rem, 5.6vw, 3.1rem); }
-.lineup-tier-2 .lineup-name { font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
-.lineup-tier-3 .lineup-name { font-size: clamp(1.35rem, 3.8vw, 2rem); }
-.lineup-tier-2 { margin-left: clamp(0rem, 4vw, 2.6rem); }
-.lineup-tier-3 { margin-left: clamp(0rem, 2vw, 1.2rem); }
-
-/* the name IS the button — bare type, no chrome */
+/* the name IS the button — bare type, no chrome; all names one size */
 .lineup-name {
   font-family: var(--font-board);
   font-weight: 400;
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  line-height: 1.05;
+  line-height: 1.1;
   color: var(--paper);
   background: none;
   border: 0;
-  padding: 0;
+  padding: 0.2rem 0; /* keeps the touch target ≥44px at the smallest size */
+  min-height: 44px;
   text-align: left;
   cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* hover/focus = the sodium-yellow marker a TTE drags under your name */
@@ -294,50 +315,70 @@ body::before {
   font-size: 0.72rem;
   color: var(--paper-soft);
   margin-left: auto;
+  white-space: nowrap;
+}
+
+/* on phones the meta line takes the whole next line under the name */
+@media (max-width: 560px) {
+  .lineup-meta {
+    margin-left: 0;
+    flex-basis: 100%;
+    padding-bottom: 0.15rem;
+  }
 }
 
 /* ── the ticket stub (create/join) ─────────────────────────────────────── */
 
 .ticket {
+  width: 100%;
   max-width: 30rem;
   border: 1.5px dashed var(--rule); /* perforation, not a panel */
   padding: 1rem 1.1rem 1.2rem;
-  transform: rotate(-0.8deg);
-}
-
-.ticket-no {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--paper-soft);
-  margin-bottom: 0.7rem;
-}
-
-/* the conductor's punch: a rust-inked ticket number */
-.ticket-punch {
-  color: var(--rust);
-  font-weight: 700;
+  transform: rotate(-0.6deg);
 }
 
 .ticket .rulehead {
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.3rem;
+  color: var(--paper);
+}
+
+.ticket-help {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--paper-soft);
+  margin-bottom: 1rem;
 }
 
 .ticket-fields {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--paper-soft);
 }
 
 /* printed-form fields: an underline on the window, nothing filled */
 .ticket-fields input,
 .ticket-fields select {
   font-family: var(--font-mono);
-  font-size: 0.92rem;
+  font-size: 1rem; /* ≥16px: stops iOS zoom-on-focus */
   color: var(--paper);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
-  padding: 0.35rem 0.1rem;
+  padding: 0.55rem 0.1rem;
+  min-height: 44px;
+  width: 100%;
   border-radius: 0;
 }
 
@@ -367,9 +408,21 @@ body::before {
   background: var(--ir-blue);
   color: var(--paper);
   border: 0;
-  padding: 0.45rem 1.2rem 0.35rem;
+  padding: 0.6rem 1.3rem 0.5rem;
+  min-height: 44px;
   cursor: pointer;
   transform: rotate(-1.2deg);
+}
+
+@media (max-width: 560px) {
+  .ticket {
+    max-width: none;
+    transform: none; /* a tilted full-width box clips at the edges on phones */
+  }
+  .ticket-go {
+    align-self: stretch;
+    text-align: center;
+  }
 }
 
 .ticket-go:hover {
@@ -383,7 +436,13 @@ body::before {
 }
 
 .station-rulehead {
-  margin-bottom: clamp(1.6rem, 5vh, 3rem);
+  margin-bottom: clamp(1.4rem, 5vh, 3rem);
+  flex-wrap: wrap;
+  row-gap: 0.4rem;
+}
+
+.station-rulehead::after {
+  min-width: 2rem; /* the rule may shrink but never forces overflow */
 }
 
 .live-dot {
@@ -403,23 +462,27 @@ body::before {
 
 .station-title {
   font-family: var(--font-board);
-  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-size: clamp(1.4rem, 5vw, 2rem);
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--paper);
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .leave-link {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--paper-soft);
   background: none;
   border: 0;
-  padding: 0;
+  padding: 0 0.2rem;
+  min-height: 44px; /* ≥44px tap target without visible chrome */
   margin-left: auto;
   text-decoration: underline;
   text-underline-offset: 0.25em;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .leave-link:hover {
@@ -443,8 +506,10 @@ body::before {
 .nowplaying-title {
   font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(2.2rem, 7vw, 4.2rem);
+  font-size: clamp(2rem, 8vw, 4.2rem);
   line-height: 1;
+  overflow-wrap: anywhere;
+  max-width: 100%;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--paper);
@@ -454,7 +519,7 @@ body::before {
 
 .ticker {
   font-family: var(--font-mono);
-  font-size: 2rem;
+  font-size: clamp(1.6rem, 6vw, 2rem);
   font-variant-numeric: tabular-nums;
 }
 
@@ -494,13 +559,24 @@ body::before {
 
 .changer select {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 1rem;
   color: var(--paper);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
-  padding: 0.2rem 0.1rem;
+  padding: 0.5rem 0.1rem;
+  min-height: 44px;
   border-radius: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 560px) {
+  .changer {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.25rem;
+  }
 }
 
 .changer select option {
@@ -531,14 +607,17 @@ body::before {
   color: var(--paper);
 }
 
-/* sync readout: fine print, bottom right, like the printer's line on a chart */
+/* sync readout: fine print, bottom right, like the printer's line on a chart.
+   Sits just above the footer so it stays visible on every screen size. */
 .sync-fineprint {
   position: fixed;
   right: 1rem;
-  bottom: 2.3rem;
+  bottom: 2.4rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   color: var(--paper-soft);
+  max-width: calc(100vw - 2rem);
+  text-align: right;
 }
 
 /* ── footer: reservation-chart fine print ──────────────────────────────── */
@@ -548,10 +627,13 @@ body::before {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0.45rem 1rem;
+  padding: 0.5rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   color: var(--paper-soft);
   background: rgba(10, 13, 26, 0.88);
   border-top: 1px solid var(--rule);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

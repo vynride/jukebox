@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ghar Se Door — jo peeche chhoot gaya, saath sunte hain</title>
+    <title>Ghar Se Door — listen together, from far away</title>
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -11,7 +11,7 @@
     <div id="grain" aria-hidden="true"></div>
 
     <header class="masthead">
-      <div>
+      <div class="masthead-main">
         <p class="nameplate-deva">घर से दूर</p>
         <!-- site name: ONE string; the destination-board treatment is pure CSS -->
         <h1 class="wordmark" id="wordmark">Ghar Se Door</h1>
@@ -19,43 +19,51 @@
       </div>
       <div class="masthead-side">
         <span class="wall-clock" id="wall-clock" title="local time">--:--</span>
-        <span class="masthead-note">aaj ki raat · sab door se</span>
       </div>
     </header>
 
     <main>
-      <!-- ── Lobby: the chart. Station names are the click target. ── -->
+      <!-- ── Lobby: the station wall. Names are the click target. ── -->
       <section id="lobby">
-        <p class="rulehead">kaun kahan sun raha hai</p>
+        <p class="rulehead">stations playing now</p>
         <ul id="station-list" class="lineup"></ul>
 
-        <!-- create/join: a ticket stub, printed-form fields -->
+        <!-- create/join: ticket-stub form, plain words -->
         <form id="create-form" class="ticket" autocomplete="off">
-          <p class="ticket-no">ticket · <span class="ticket-punch">4600</span> · SL · berth ke liye naam likho</p>
-          <p class="rulehead rulehead-quiet">apna dabba banao — name it anything; if it exists, you board it</p>
+          <p class="rulehead rulehead-quiet">Create a station</p>
+          <p class="ticket-help">Name it anything — if it already exists, you'll join it.</p>
           <div class="ticket-fields">
-            <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
-            <select id="create-vibe" title="vibe">
-              <option value="warm">window seat · raat ki barish</option>
-              <option value="warm-night">night bus · parda kheench lo</option>
-              <option value="moody">platform · sodium lamp</option>
-            </select>
-            <select id="create-track" title="track"></select>
-            <button type="submit" class="ticket-go">chadho</button>
+            <label class="field">
+              <span class="field-label">station name</span>
+              <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
+            </label>
+            <label class="field">
+              <span class="field-label">vibe</span>
+              <select id="create-vibe" title="vibe">
+                <option value="warm">window seat · rain, streetlights</option>
+                <option value="warm-night">night bus · one light on</option>
+                <option value="moody">platform · sodium lamps</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">first track</span>
+              <select id="create-track" title="track"></select>
+            </label>
+            <button type="submit" class="ticket-go">create &amp; join</button>
           </div>
         </form>
       </section>
 
-      <!-- ── Station: the coach. Type straight on the window. ── -->
+      <!-- ── Station page: the player, type straight on the window. ── -->
       <section id="station" hidden>
         <p class="rulehead station-rulehead">
           <span class="live-dot" aria-hidden="true"></span>
           <span id="station-name" class="station-title">—</span>
-          <button id="leave-btn" class="leave-link" type="button">utar jao</button>
+          <button id="leave-btn" class="leave-link" type="button">leave station</button>
         </p>
 
         <div class="nowplaying">
-          <p class="nowplaying-label">ab baj raha hai</p>
+          <p class="nowplaying-label">now playing</p>
           <p id="track-title" class="nowplaying-title">—</p>
           <p class="ticker">
             <span id="position" class="ticker-pos" data-testid="position">0:00.0</span>
@@ -63,10 +71,10 @@
             <span id="duration" class="ticker-dur">0:00</span>
           </p>
           <div class="tape"><div id="tape-progress" class="tape-fill"></div></div>
-          <p id="listeners" class="listeners">1 log door se sun rahe hain</p>
+          <p id="listeners" class="listeners">1 listening</p>
 
           <label class="changer">
-            badlo cassette:
+            <span>change track:</span>
             <select id="track-select"></select>
           </label>
         </div>
@@ -77,7 +85,7 @@
     </main>
 
     <footer class="footer">
-      <span id="conn-status" class="conn-status">PNR · connecting…</span>
+      <span id="conn-status" class="conn-status">connecting…</span>
     </footer>
   </body>
 </html>
