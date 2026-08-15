@@ -9,10 +9,14 @@
    list and create form collapse out of the way.
 
    Image slots (public/img/), one distinct illustration each:
-     platform-night.jpg  lobby           the night platform, sodium lamps
+     platform-night.jpg  skin-create     the night platform, sodium lamps
      rain-window.jpg     skin-warm       window seat, rain, streetlights
      bus-night.jpg       skin-warm-night the night bus, one light on
      dusk-window.jpg     skin-moody      train window at dusk, leaving town
+                         + lobby         TEMPORARY: the lobby borrows this one
+                                         as its hero until the unpainted
+                                         scenes land, so it is the only
+                                         painting currently used twice
 
    Each skin also sets where the identity block sits (`--face-inset`) so type
    lands in that painting's calm area rather than across its subject.
@@ -76,10 +80,15 @@
 
 /* ── image slots: one illustration per screen, none shared ─────────────── */
 
+/* TEMPORARY: the lobby borrows the dusk window (Kota Express's painting)
+   as the hero while the remaining scenes are still to be painted. The accent
+   comes with it — each accent was tuned to its own illustration, and this one
+   belongs to the orange dusk sky. Point --art back at platform-night.jpg and
+   restore #f2c230 to put the night platform back. */
 body.skin-lobby {
-  --art: url("/img/platform-night.jpg");
-  --accent: #f2c230;
-  --accent-ink: #1a1404;
+  --art: url("/img/dusk-window.jpg");
+  --accent: #f7b733;
+  --accent-ink: #1a1204;
 }
 
 body.skin-warm {
@@ -113,20 +122,21 @@ body.skin-create {
    the rain window's calm is the dark carriage wall on the right, the bus and
    the dusk window are quiet down their left side. On the platform the crop is
    pulled right as well, so the traveller stands clear to the left of the type
-   at every desktop width. */
+   at every desktop width. The inset belongs to the PAINTING, not the screen —
+   so while the lobby is borrowing the dusk window it takes the dusk window's
+   left-hand placement, not the platform's. */
 @media (min-width: 900px) {
-  body.skin-lobby,
   body.skin-create {
     --face-inset: 47%;
     --art-pos: 80% center;
   }
   body.skin-warm { --face-inset: 58%; }
   body.skin-warm-night { --face-inset: 0%; }
-  body.skin-moody { --face-inset: 0%; }
+  body.skin-moody,
+  body.skin-lobby { --face-inset: 0%; }
 }
 
 @media (min-width: 1280px) {
-  body.skin-lobby,
   body.skin-create { --face-inset: 58%; }
 }
 
@@ -256,6 +266,16 @@ body::before {
     animation: none;
   }
 
+  /* the board does not reseat, and the marker does not wipe */
+  .wordmark:hover .wordmark-letter,
+  .wordmark:focus-visible .wordmark-letter {
+    animation: none;
+  }
+
+  .tagline {
+    transition: none;
+  }
+
   #art-prev,
   .lineup-name,
   .lineup-title,
@@ -298,12 +318,55 @@ body::before {
     0 6px 28px rgba(0, 0, 0, 0.5);
 }
 
+/* Hover/focus: the board reseats. One span per letter (src/wordmark.ts), each
+   dropping and settling a beat after the one to its left, so the wave crosses
+   the name the way a split-flap row does. It is a heading, not a control, so
+   nothing about it moves until you are actually on it. */
+.wordmark-letter {
+  display: inline-block;
+  will-change: transform;
+}
+
+.wordmark-space {
+  white-space: pre; /* an inline-block row would otherwise eat the gap */
+}
+
+.wordmark:hover .wordmark-letter,
+.wordmark:focus-visible .wordmark-letter {
+  animation: flap 0.44s cubic-bezier(0.3, 0.1, 0.2, 1);
+  animation-delay: calc(var(--l) * 26ms);
+}
+
+@keyframes flap {
+  30% {
+    transform: translateY(-0.07em);
+    color: var(--accent);
+  }
+  62% {
+    transform: translateY(0.02em);
+  }
+}
+
+/* the tagline takes the marker swipe the station names take: the accent band
+   wipes in from the left and lands UNDER the words, never across them */
 .tagline {
+  display: inline-block;
   margin-top: 0.9rem;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--paper-soft);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  background-image: linear-gradient(100deg, transparent 1.5%, var(--accent) 1.5% 98.5%, transparent 98.5%);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 0.16em;
+  padding-bottom: 0.12em;
+  transition: background-size 0.42s cubic-bezier(0.22, 0.61, 0.36, 1), color 0.42s ease;
+}
+
+.tagline:hover {
+  color: var(--paper);
+  background-size: 100% 0.16em;
 }
 
 /* ── station identity: the same slot, now holding the station ──────────── */
@@ -1162,7 +1225,8 @@ body.in-create .lobby {
 /* ── phones: everything left, art re-framed onto its calm side ─────────── */
 
 @media (max-width: 899px) {
-  body.skin-moody {
+  body.skin-moody,
+  body.skin-lobby {
     --art-pos: 32% center;
   }
 

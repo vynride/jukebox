@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nextIndex } from "./dropdown-model";
 import { tickAllowed } from "./tick";
+import { letters } from "./wordmark";
 
 describe("nextIndex", () => {
   it("steps down and up, clamping at the ends", () => {
@@ -31,5 +32,26 @@ describe("tickAllowed", () => {
     expect(tickAllowed(-Infinity, 1000, 40)).toBe(true);
     expect(tickAllowed(1000, 1020, 40)).toBe(false);
     expect(tickAllowed(1000, 1040, 40)).toBe(true);
+  });
+});
+
+describe("letters", () => {
+  it("numbers letters left to right so the ripple crosses in order", () => {
+    expect(letters("ab")).toEqual([
+      { char: "a", index: 0 },
+      { char: "b", index: 1 }
+    ]);
+  });
+
+  it("keeps spaces but gives them no stagger slot", () => {
+    expect(letters("a b")).toEqual([
+      { char: "a", index: 0 },
+      { char: " ", index: null },
+      { char: "b", index: 1 }
+    ]);
+  });
+
+  it("is empty for an empty string", () => {
+    expect(letters("")).toEqual([]);
   });
 });

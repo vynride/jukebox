@@ -1,0 +1,157 @@
+GHAR SE DOOR — IMAGE PROMPTS (OPTION A)
+=======================================
+
+Four illustrations. Each block below is complete and self-contained: house
+style, scene, composition, and negatives are already merged in. Copy one whole
+block. Do not add anything.
+
+Output 16:9, at least 1920px wide. Hand them back as PNG and I will convert
+and wire them.
+
+Filenames matter — they are what the code looks for. They are listed with
+each block.
+
+Every scene must stay distinct from the four illustrations that already exist
+(night platform, rain window seat, sleeper bus interior, dusk window seat).
+Notes below each block say how.
+
+
+---------------------------------------------------------------------------
+1. create-station.jpg          the /new create view
+---------------------------------------------------------------------------
+
+Hand-painted 90s Indian film-poster and Ghibli background-painting register.
+Visible brush and paper texture, slightly off-register colour like cheap
+offset printing. Warm Indian vernacular: enamel-sign palette, truck-art
+ornament, sun-bleached paint. Muted, filmic, never glossy. A faceless
+traveller may appear, always turned away, in silhouette or cropped, never a
+rendered face.
+
+Scene: an empty night railway platform bench under one sodium lamp, seen from
+a low angle. A rolled-up bedroll and a steel tiffin sit on the bench. Nobody
+is sitting there. An empty departure board frame stands further down the
+platform. The mood is a seat kept for someone who has not arrived yet.
+
+Composition: the whole right half of the frame must stay open and quiet —
+dark sky and empty platform only. Put the bench, the lamp and all detail in
+the left half. Large type will be placed over the right half.
+
+Palette: ticket cream #f5ecd8, deep night #0b0e1a, sodium amber #f2c230,
+railway blue #1f4e8c, rust red #b8452b.
+
+No text, no lettering, no signage copy, no watermark, no logo. No faces. No
+glassy 3D render, no neon purple, no lens flare, no HDR sheen. 16:9.
+
+  Keep distinct from platform-night.jpg, which is the same platform but
+  populated and framed wide. This one is closer, emptier, and centred on the
+  bench.
+
+
+---------------------------------------------------------------------------
+2. coach-aisle.jpg             station: Kota Express
+---------------------------------------------------------------------------
+
+Hand-painted 90s Indian film-poster and Ghibli background-painting register.
+Visible brush and paper texture, slightly off-register colour like cheap
+offset printing. Warm Indian vernacular: enamel-sign palette, truck-art
+ornament, sun-bleached paint. Muted, filmic, never glossy. A faceless
+traveller may appear, always turned away, in silhouette or cropped, never a
+rendered face.
+
+Scene: the inside of a crowded second-class Indian train compartment as it
+pulls out at dusk, seen looking down the aisle. Steel trunks pushed under the
+berths. A stack of thick exam guidebooks roped to an upper berth. A steel
+thermos and a lunch tin on the window ledge. Orange dusk light coming through
+the barred windows. The platform slides away outside. This is a coaching
+student leaving home.
+
+Composition: keep the top third of the frame quiet across the full width —
+compartment ceiling, dim and plain. Put the berths, luggage and figures in the
+lower two thirds. Type will be placed over the top.
+
+Palette: ticket cream #f5ecd8, deep night #0b0e1a, dusk amber #f7b733,
+railway blue #1f4e8c, rust red #b8452b.
+
+No text, no lettering, no signage copy, no watermark, no logo. No faces. No
+glassy 3D render, no neon purple, no lens flare, no HDR sheen. 16:9.
+
+  Keep distinct from dusk-window.jpg, which looks OUT of a train window at
+  dusk. This one looks DOWN the aisle from inside the compartment.
+
+
+---------------------------------------------------------------------------
+3. dhaba-night.jpg             station: NH-44 Night Run
+---------------------------------------------------------------------------
+
+Hand-painted 90s Indian film-poster and Ghibli background-painting register.
+Visible brush and paper texture, slightly off-register colour like cheap
+offset printing. Warm Indian vernacular: enamel-sign palette, truck-art
+ornament, sun-bleached paint. Muted, filmic, never glossy. A faceless
+traveller may appear, always turned away, in silhouette or cropped, never a
+rendered face.
+
+Scene: a highway dhaba on NH-44 at two in the morning, seen from the roadside.
+Rope charpais set out under one bare bulb. A large tea pan steaming on a
+burner. A decorated truck pulling out, only its tail-lights showing. The
+national highway running away into complete black behind it.
+
+Composition: keep the top third of the frame quiet across the full width —
+empty night sky, almost black. Put the bulb, the charpais and the truck in
+the lower two thirds. Type will be placed over the top.
+
+Palette: ticket cream #f5ecd8, deep night #0b0e1a, bulb amber #f0a23a,
+tail-light rust #b8452b, hot orange #ff7a3d.
+
+No text, no lettering, no signage copy, no watermark, no logo. No faces. No
+glassy 3D render, no neon purple, no lens flare, no HDR sheen. 16:9.
+
+  Keep distinct from bus-night.jpg, which is INSIDE a sleeper bus. This one
+  is outside, at a roadside stop, looking at the dhaba.
+
+
+---------------------------------------------------------------------------
+4. hostel-room.jpg             station: Hostel Room 204
+---------------------------------------------------------------------------
+
+Hand-painted 90s Indian film-poster and Ghibli background-painting register.
+Visible brush and paper texture, slightly off-register colour like cheap
+offset printing. Warm Indian vernacular: enamel-sign palette, truck-art
+ornament, sun-bleached paint. Muted, filmic, never glossy. A faceless
+traveller may appear, always turned away, in silhouette or cropped, never a
+rendered face.
+
+Scene: a bare hostel room on the first night away from home. One iron cot with
+a thin mattress. A suitcase still shut on the floor. A plastic bucket and mug
+in the corner. One corner of an old poster peeling off the wall. A shirt hung
+on a nail. Rain streaking the window, with orange streetlight coming through
+it. The room is not unpacked yet.
+
+Composition: keep the top third of the frame quiet across the full width —
+plain dim wall and ceiling. Put the cot, the suitcase and the window in the
+lower two thirds. Type will be placed over the top.
+
+Palette: ticket cream #f5ecd8, deep night #0b0e1a, streetlight amber #f0a23a,
+railway blue #1f4e8c, rust red #b8452b.
+
+No text, no lettering, no signage copy, no watermark, no logo. No faces. No
+glassy 3D render, no neon purple, no lens flare, no HDR sheen. 16:9.
+
+  Keep distinct from rain-window.jpg, which is rain seen from a TRAIN window
+  seat. This one is rain seen from inside a still, empty room.
+
+
+---------------------------------------------------------------------------
+WHY THE COMPOSITION RULES MATTER
+---------------------------------------------------------------------------
+
+The app sets very large type directly over these illustrations. It does not
+put a dark box behind the type. So the quiet area named in each block is the
+area the type lands on.
+
+create-station.jpg is used on one screen only, so its quiet area is fixed at
+the right half.
+
+The other three are used as a per-station layer over whichever vibe the
+station was created with. The type position is therefore not known in advance,
+which is why the quiet area for those three must be the top third across the
+full width.

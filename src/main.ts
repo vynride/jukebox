@@ -5,6 +5,7 @@
 import { SyncedSocket, type StationStateMsg, type StationSummary } from "./net";
 import { Player } from "./player";
 import { enhanceSelect } from "./dropdown";
+import { splitWordmark } from "./wordmark";
 import { Tick } from "./tick";
 import { slugify } from "../lib/station-slug";
 
@@ -51,6 +52,19 @@ const tick = new Tick(() => player.context());
 enhanceSelect(createVibe, tick);
 enhanceSelect(createTrack, tick);
 const trackDropdown = enhanceSelect(trackSelect, tick);
+
+// ── The identity block, made to answer the pointer ─────────────────────────
+// The wordmark settles like a departure board (one span per letter, rippling
+// left to right); the tagline takes the same marker swipe the station names
+// take. Both give one tick, on the same rule as everywhere else: one per
+// discrete thing you moved onto.
+const wordmarkEl = document.querySelector<HTMLElement>(".wordmark");
+const taglineEl = document.querySelector<HTMLElement>(".tagline");
+if (wordmarkEl) {
+  splitWordmark(wordmarkEl);
+  wordmarkEl.addEventListener("pointerenter", () => tick.play());
+}
+taglineEl?.addEventListener("pointerenter", () => tick.play());
 
 let currentState: StationStateMsg | null = null;
 /** The slug we arrived on, if this page load came in on a station link. */
@@ -160,7 +174,15 @@ function routeSlug(): string | null {
  * that has not landed yet simply doesn't paint: the vibe's illustration sits
  * underneath it as the fallback layer, so a missing image is never a hole.
  */
+// Keyed by station SLUG (see lib/station-slug.ts). A key that no station
+// carries simply never paints, so an entry here is safe before its file
+// exists — and the file is safe before anyone makes that station.
 const STATION_ART: Record<string, string> = {
+  // the three the server seeds, so every station in a fresh lobby is distinct
+  "kota-express": "coach-aisle.jpg",
+  "nh-44-night-run": "dhaba-night.jpg",
+  "hostel-room-204": "hostel-room.jpg",
+  // named stations that reward anyone who makes them by hand
   "platform-1-chai": "chai-tapri.jpg",
   "shillong-bedroom-tapes": "hill-bedroom.jpg",
   "deluxe-hair-art": "barber-shop.jpg",
