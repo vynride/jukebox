@@ -4,6 +4,7 @@
  */
 import { SyncedSocket, type StationStateMsg, type StationSummary } from "./net";
 import { Player } from "./player";
+import { slugify } from "../lib/station-slug";
 
 // ── Service worker: hand-written, lives at public/sw.js, committed. ────────
 if ("serviceWorker" in navigator) {
@@ -37,6 +38,8 @@ const connStatusEl = $("conn-status");
 const wallClockEl = $("wall-clock");
 
 let currentState: StationStateMsg | null = null;
+/** The slug we arrived on, if this page load came in on a station link. */
+let deepLinkSlug: string | null = null;
 
 /**
  * Unlock the AudioContext from a user gesture. Joining a station must never
@@ -95,6 +98,38 @@ function fillTrackSelects(): void {
   }
 }
 
+// ── Routes ─────────────────────────────────────────────────────────────────
+// Real paths, no hashes: the lobby is "/" and a station is "/s/<slug>", where
+// the slug is the very key the server files that station under. One document
+// throughout — every route change is a pushState against the same view.
+
+const STATION_ROUTE = /^\/s\/([^/]+)\/?$/;
+
+/** The address-bar path for a station, e.g. "Hostel Room 204" → /s/hostel-room-204 */
+function stationPath(name: string): string {
+  return `/s/${slugify(name)}`;
+}
+
+/** The station slug in the address bar right now, or null in the lobby. */
+function routeSlug(): string | null {
+  return location.pathname.match(STATION_ROUTE)?.[1] ?? null;
+}
+
+/** Move to a path without navigating; repeat calls for the same path are no-ops. */
+function route(path: string): void {
+  if (location.pathname === path) return;
+  history.pushState(null, "", path);
+}
+
+// Old shareable links (/#/s/Hostel%20Room%20204) still work: rewrite them to
+// the clean path before anything reads the route.
+const legacyHash = location.hash.match(/^#\/s\/(.+)$/);
+if (legacyHash) {
+  history.replaceState(null, "", stationPath(decodeURIComponent(legacyHash[1]!)));
+} else if (location.hash) {
+  history.replaceState(null, "", location.pathname);
+}
+
 /**
  * Swap the page skin. There is only ever one view, so the skin change IS the
  * transition: the outgoing illustration is painted on top of the new one and
@@ -120,7 +155,7 @@ function setSkin(next: string): void {
 function showLobby(): void {
   currentState = null;
   player.stop();
-  history.replaceState(null, "", "#");
+  route("/");
   setSkin("skin-lobby");
   // Same view, other face: the station identity gives the wordmark back.
   faceStationEl.hidden = true;
@@ -131,12 +166,11 @@ function showLobby(): void {
 }
 
 function showStation(state: StationStateMsg): void {
-  // No route change: the hero becomes the station, the lobby recedes.
+  // The hero becomes the station and the lobby recedes; the URL changes but
+  // the document never does. Send /s/<slug> to a friend and they land here.
   faceLobbyEl.hidden = true;
   faceStationEl.hidden = false;
-  // Keep the URL shareable: send this link to a friend, they land tuned in.
-  // Arriving on that link renders this same state inline, with no navigation.
-  history.replaceState(null, "", `#/s/${encodeURIComponent(state.name)}`);
+  route(stationPath(state.name));
   // Per-station theming: the station's vibe picks the visual skin.
   setSkin(`skin-${state.vibe} in-station`);
   stationNameEl.textContent = state.name;
@@ -173,11 +207,14 @@ socket.on("hello", ({ stations }) => {
   connStatusEl.textContent = `connected · you are ${socket.clientId}`;
   fillTrackSelects();
   renderStations(stations);
-  // Shareable station links: /#/s/<name> tunes straight into that station.
+  // Shareable station links: /s/<slug> tunes straight into that station. The
+  // slug goes to the server as the station name — it slugifies again to the
+  // same key — so this is the ordinary post-sync join path, not a second one.
   // (Audio unlocks on the first tap anywhere, per browser autoplay rules.)
-  const shared = location.hash.match(/^#\/s\/(.+)$/);
-  if (shared && !socket.desiredStation) {
-    socket.joinStation(decodeURIComponent(shared[1]!));
+  const slug = routeSlug();
+  if (slug && !socket.desiredStation) {
+    deepLinkSlug = slug;
+    socket.joinStation(slug);
   }
 });
 
@@ -215,7 +252,17 @@ socket.on("member-left", ({ clientId, members }) => {
   logEvent(`${clientId} left`, "leave");
 });
 
-socket.on("error", ({ message }) => logEvent(message, "info"));
+socket.on("error", ({ message }) => {
+  logEvent(message, "info");
+  // A link to a station nobody has created (yet): don't dead-end on an error.
+  // Drop back to the lobby with the name filled in, so the link turns into an
+  // invitation to create it — the same create-or-join the form always did.
+  if (deepLinkSlug && !currentState) {
+    createName.value = deepLinkSlug;
+    deepLinkSlug = null;
+    history.replaceState(null, "", "/");
+  }
+});
 
 socket.on("status", (text) => {
   connStatusEl.textContent = text;
@@ -233,12 +280,28 @@ createForm.addEventListener("submit", (ev) => {
   createName.value = "";
 });
 
-$("leave-btn").addEventListener("click", () => {
+function leaveToLobby(): void {
   socket.leaveStation();
   showLobby();
   // back in the lobby: drop the station's margin notes and its footer line
   eventLogEl.replaceChildren();
   connStatusEl.textContent = `connected · you are ${socket.clientId}`;
+}
+
+$("leave-btn").addEventListener("click", leaveToLobby);
+
+// Back and forward walk the same single view: no reload, and stepping back out
+// of a station really leaves it — membership released, playback stopped.
+window.addEventListener("popstate", () => {
+  const slug = routeSlug();
+  if (!slug) {
+    if (currentState || socket.desiredStation) leaveToLobby();
+    return;
+  }
+  // Forward into a station (or across to another one): the normal join path.
+  if (currentState && slugify(currentState.name) === slug) return;
+  unlockAudio();
+  socket.joinStation(slug);
 });
 
 trackSelect.addEventListener("change", () => socket.changeTrack(trackSelect.value));

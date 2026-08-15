@@ -112,12 +112,19 @@ goes through — nothing in the create/join path consults any fixed list. A
 cutting-chai tapri, a Northeast indie bedroom-tapes crew, your "something
 nobody's thought of yet": all of those are stations users make, not fixtures.
 
-Every station has a shareable link (`/#/s/Hostel%20Room%20204`) — send it to
-a friend and they land already tuned in, one tap to unmute. There is only one
-view in this app: joining never navigates anywhere. The wordmark becomes the
-station, the illustration cross-fades to that station's scene, and the lobby
-collapses out of the way. A shared link opens straight into that same joined
-state, in place.
+Every station has a shareable link at its own clean path (`/s/hostel-room-204`)
+— send it to a friend and they land already tuned in, one tap to unmute. The
+path carries the same slug the server keys the station by (`lib/station-slug.ts`
+is the one definition both sides use), so no percent-encoded names in the
+address bar.
+
+There is only one view in this app: joining never navigates anywhere. The
+wordmark becomes the station, the illustration cross-fades to that station's
+scene, and the lobby collapses out of the way; the route changes underneath
+with `pushState`, so back and forward walk between the lobby and the station
+without a reload, and stepping back out of a station really leaves it. A cold
+load of `/s/<slug>` is served the app shell (by the server, or by the service
+worker when you are offline) and tunes in through the same post-sync join path.
 
 Each station carries a `vibe` that picks its visual skin — "one station, any
 vibe", literally. The skins are the journey itself: the window seat with

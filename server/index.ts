@@ -13,6 +13,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { createReadStream, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
+// The station key and the client's /s/<slug> URL come from the same function.
+import { slugify } from "../lib/station-slug";
 
 const PORT = Number(process.env.PORT ?? 4600);
 const ROOT = resolve(import.meta.dirname, "..");
@@ -88,15 +90,6 @@ interface Station {
 
 /** Per-station state, keyed by the user-supplied name (slugified). */
 const stations = new Map<string, Station>();
-
-/** "Night Bus to Chandigarh ✨" → "night-bus-to-chandigarh" */
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 function createStation(name: string, vibe: Vibe, trackId: string): Station {
   // The user's arbitrary station name IS the state key — no allow-list.
@@ -320,6 +313,9 @@ const MIME: Record<string, string> = {
   ".flac": "audio/flac"
 };
 
+/** The one client-side route the shell is served for: /s/<slug>. */
+const STATION_ROUTE = /^\/s\/[^/]+\/?$/;
+
 function serveFile(res: ServerResponse, filePath: string): void {
   const stat = statSync(filePath);
   res.writeHead(200, {
@@ -349,6 +345,16 @@ function handleRequest(req: IncomingMessage, res: ServerResponse): void {
       if (filePath.startsWith(DIST_DIR + sep) && existsSync(filePath) && statSync(filePath).isFile()) {
         serveFile(res, filePath);
         return;
+      }
+      // SPA fallback, deliberately narrow: /s/<slug> is a client route, not a
+      // file on disk, so a cold GET of a station link gets the app shell and
+      // the client tunes in from the path. Nothing else falls back to HTML.
+      if (STATION_ROUTE.test(safePath)) {
+        const shell = join(DIST_DIR, "index.html");
+        if (existsSync(shell)) {
+          serveFile(res, shell);
+          return;
+        }
       }
     }
   } catch {
