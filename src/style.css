@@ -1,21 +1,25 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   Ghar Se Door — the ride out of your hometown, as a page.
+   Ghar Se Door — the art is the page.
 
-   The world is the journey object itself: a sleeper coach at night, the
-   window seat with streetlights streaking past in the rain, the platform
-   under sodium lamps, the reservation chart taped to the coach door. Type IS
-   the layout, set straight on the photograph under a warm night-blue scrim.
-   Nothing lives in a box. Display lines are set like a stencilled coach
-   number / destination board; everything small is lowercase mono, untracked,
-   like a chart print. Two print artifacts only: the wordmark's second
-   impression (a stamped destination board) and a faint chart-paper screen.
+   The formula of the trend sites: ONE full-bleed painterly illustration per
+   screen, a very large Devanagari title painted into the open sky of the
+   scene, the English name small beneath it, and almost no chrome — a corner
+   clock, a listener count, one compact player. No page-wide scrim: the art
+   shows at full strength; the station list and create form are light
+   overlays (soft blur only behind them) that let the picture breathe.
 
-   warm       : window seat, rain, sodium streetlights — the ride itself
-   warm-night : the night bus, curtains drawn, one strip light
-   moody      : the platform, 11pm, yellow name board — where you left from
+   Image slots (public/img/):
+     hero.jpg            lobby background
+     rain-window.jpg     skin-warm       — window seat, rain, streetlights
+     bus-night.jpg       skin-warm-night — the night bus, one light on
+     platform-night.jpg  skin-moody      — the platform, sodium lamps
+   Each skin layers its slot over the current photo as a fallback, so a
+   missing illustration never leaves a blank page.
+
+   Type: Yatra One for the painted Devanagari title (station-name-board
+   energy), Anton small for names, lowercase mono for everything else. No
+   left accent borders, no cards, no pill buttons, no tracked-caps small text.
    ─────────────────────────────────────────────────────────────────────────── */
-
-/* Self-hosted fonts (public/fonts/, Google Fonts, OFL — see LICENSE.md). */
 
 @font-face {
   font-family: "Anton";
@@ -53,43 +57,41 @@
   --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* the ticket-paper cream everything is printed in */
-  --paper: #f1e6cf;
-  --paper-soft: rgba(241, 230, 207, 0.6);
-  --rule: rgba(241, 230, 207, 0.22);
-
-  /* Indian Railways blue + rust: the coach livery, used as marks not borders */
+  --paper: #f5ecd8;
+  --paper-soft: rgba(245, 236, 216, 0.72);
+  --rule: rgba(245, 236, 216, 0.28);
   --ir-blue: #1f4e8c;
   --rust: #b8452b;
+
+  /* the only "panel" material on the page: a breath of blur, not a card */
+  --overlay-bg: rgba(8, 10, 20, 0.34);
+  --overlay-blur: 6px;
 }
 
-/* ── skins: which part of the journey you're in ────────────────────────── */
+/* ── image slots: art per screen; current photos as fallbacks underneath ── */
+
+body.skin-lobby {
+  --art: url("/img/hero.jpg"), url("/img/rain-window.jpg");
+  --accent: #f2c230;
+  --accent-ink: #1a1404;
+}
 
 body.skin-warm {
-  --backdrop: url("/img/rain-window.jpg");
-  --accent: #f0a23a;              /* sodium lamp through wet glass */
+  --art: url("/img/rain-window.jpg");
+  --accent: #f0a23a;
   --accent-ink: #1a0f04;
-  --scrim-top: rgba(14, 18, 34, 0.78);
-  --scrim-mid: rgba(14, 18, 34, 0.5);
-  --scrim-bot: rgba(10, 12, 24, 0.9);
 }
 
 body.skin-warm-night {
-  --backdrop: url("/img/bus-night.jpg");
-  --accent: #ff7a3d;              /* the one strip light left on */
+  --art: url("/img/bus-night.jpg");
+  --accent: #ff7a3d;
   --accent-ink: #1a0a04;
-  --scrim-top: rgba(12, 12, 24, 0.7);
-  --scrim-mid: rgba(12, 12, 24, 0.5);
-  --scrim-bot: rgba(8, 8, 18, 0.9);
 }
 
 body.skin-moody {
-  --backdrop: url("/img/platform-night.jpg");
-  --accent: #f2c230;              /* the yellow station name board */
+  --art: url("/img/platform-night.jpg");
+  --accent: #f2c230;
   --accent-ink: #1a1404;
-  --scrim-top: rgba(10, 16, 34, 0.74);
-  --scrim-mid: rgba(10, 16, 34, 0.5);
-  --scrim-bot: rgba(6, 10, 24, 0.9);
 }
 
 /* ── base ──────────────────────────────────────────────────────────────── */
@@ -108,33 +110,33 @@ body {
   background: #0b0e1a;
   color: var(--paper);
   min-height: 100vh;
-  padding: 1.25rem clamp(1rem, 5vw, 4.5rem) 5.5rem;
+  min-height: 100dvh;
+  padding: 0 clamp(1rem, 4vw, 3.5rem) 6.5rem;
   overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
 }
 
-/* The window. Photo under a night-blue scrim (not black) so it stays warm;
-   the faint dot layer is chart-paper print texture — artifact #2. */
+/* THE ART. Full-bleed, no scrim — only a whisper of vignette at the very
+   bottom so the footer/player never fight a bright patch of paint. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   background-image:
-    radial-gradient(rgba(241, 230, 207, 0.04) 1px, transparent 1.4px),
-    linear-gradient(180deg, var(--scrim-top) 0%, var(--scrim-mid) 45%, var(--scrim-bot) 100%),
-    var(--backdrop);
-  background-size: 7px 7px, auto, cover;
-  background-position: 0 0, center, center;
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 70%, rgba(6, 8, 16, 0.5) 100%),
+    var(--art);
+  background-size: auto, cover, cover;
+  background-position: center;
 }
 
-/* film grain over everything — the coach window is never clean */
+/* film grain, faint — the print texture that welds type into paint */
 #grain {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: 0.5;
+  opacity: 0.35;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -143,98 +145,121 @@ body::before {
   color: var(--accent-ink);
 }
 
-/* ── masthead: the destination board ───────────────────────────────────── */
+/* ── corner chrome ─────────────────────────────────────────────────────── */
 
-.masthead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
-  margin-bottom: clamp(1.6rem, 5vw, 3.6rem);
-}
-
-.masthead-main {
-  min-width: 0;
-}
-
-/* painted station-name-board Devanagari, in the board yellow */
-.nameplate-deva {
-  font-family: var(--font-deva);
-  font-size: 1.25rem;
-  color: var(--accent);
-  line-height: 1;
-}
-
-/* Print artifact #1: the wordmark reads like a stencilled destination board —
-   cream face, a rust second impression a hair off-register (text-shadow only,
-   so the site name stays a one-string swap in HTML). Smaller and warmer than
-   a poster headline: it's a board, not a shout. */
-.wordmark {
-  font-family: var(--font-board);
-  font-weight: 400;
-  font-size: clamp(2.2rem, 9vw, 5rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--paper);
-  margin-top: 0.3rem;
-  text-shadow: 0.04em 0.03em 0 var(--rust);
-  overflow-wrap: anywhere;
-}
-
-.tagline {
-  margin-top: 0.75rem;
+.corner {
+  position: fixed;
+  top: 1rem;
+  z-index: 5;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--paper-soft);
-}
-
-.masthead-side {
-  text-align: right;
+  color: var(--paper);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-  margin-left: auto;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-/* phones: the clock stays top-right beside the wordmark instead of dropping
-   under the tagline; the wordmark keeps the room it needs */
-@media (max-width: 560px) {
-  .masthead {
-    flex-wrap: nowrap;
-    align-items: flex-start;
-  }
-  .masthead-main {
-    flex: 1 1 auto;
-  }
-  .wall-clock {
-    font-size: 0.95rem;
-    margin-top: 0.15rem;
-  }
-}
+.corner-tl { left: 1.1rem; }
+.corner-tr { right: 1.1rem; }
 
-/* the coach clock — a touch off-level, like it's taped up */
 .wall-clock {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 1.15rem;
-  color: var(--paper);
-  transform: rotate(1.5deg);
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 0.2rem;
+  font-size: 1rem;
   white-space: nowrap;
 }
 
-/* ── ruled headings: a chart line with the rule running off it ─────────── */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+  animation: live 2.2s ease-in-out infinite;
+  flex: none;
+}
+
+@keyframes live {
+  50% { opacity: 0.4; }
+}
+
+.listeners {
+  font-size: 0.85rem;
+}
+
+/* ── the hero title, painted into the open upper-left of the art ───────── */
+
+.hero {
+  padding-top: clamp(4.5rem, 12vh, 8rem);
+  margin-bottom: clamp(1.5rem, 4vh, 3rem);
+  max-width: 100%;
+}
+
+/* very large Devanagari — sized to the viewport so it always reads as
+   painted-on signage, never a heading */
+.hero-deva {
+  font-family: var(--font-deva);
+  font-size: clamp(3.4rem, 13vw, 10.5rem);
+  line-height: 0.95;
+  color: var(--paper);
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.18),
+    0 6px 28px rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+}
+
+/* English name: small, quiet, beneath. One string, one-line swap. */
+.wordmark {
+  font-family: var(--font-board);
+  font-weight: 400;
+  font-size: clamp(1rem, 2.2vw, 1.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  margin-top: 0.6rem;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.tagline {
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--paper-soft);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* on the station page the art gets the whole frame — the hero steps back */
+body.in-station .hero {
+  display: none;
+}
+
+/* ── overlays: the only chrome that touches the art ────────────────────── */
+
+.overlay {
+  background: var(--overlay-bg);
+  -webkit-backdrop-filter: blur(var(--overlay-blur));
+  backdrop-filter: blur(var(--overlay-blur));
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  max-width: 68rem;
+}
+
+@media (max-width: 760px) {
+  .lobby-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 .rulehead {
   display: flex;
   align-items: baseline;
   gap: 0.8rem;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--paper-soft);
   margin-bottom: 0.4rem;
 }
@@ -246,42 +271,46 @@ body::before {
   transform: translateY(-0.25em);
 }
 
+.rulehead-quiet {
+  color: var(--paper);
+}
+
 .rulehead-quiet::after {
   content: none;
 }
 
-/* ── the chart: stations as coach numbers on a reservation list ────────── */
+/* ── station list: names on a ruled sheet, the name IS the button ──────── */
 
 .lineup {
   list-style: none;
   padding: 0;
-  margin: 0 0 3.2rem;
-  max-width: 60rem;
+  margin: 0;
 }
 
-/* one row per station: name left, meta right — meta drops under the name
-   when the row is too narrow, never overflows */
 .lineup-entry {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.15rem 1.2rem;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--rule); /* chart rules, not card boxes */
+  gap: 0.1rem 1rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--rule);
 }
 
-/* the name IS the button — bare type, no chrome; all names one size */
+.lineup-entry:last-child {
+  border-bottom: 0;
+}
+
 .lineup-name {
   font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  font-size: clamp(1.35rem, 3.6vw, 1.9rem);
   text-transform: uppercase;
   letter-spacing: 0.02em;
   line-height: 1.1;
   color: var(--paper);
   background: none;
   border: 0;
-  padding: 0.2rem 0; /* keeps the touch target ≥44px at the smallest size */
+  padding: 0.2rem 0;
   min-height: 44px;
   text-align: left;
   cursor: pointer;
@@ -289,19 +318,17 @@ body::before {
   overflow-wrap: anywhere;
 }
 
-/* hover/focus = the sodium-yellow marker a TTE drags under your name */
+/* hover/focus = marker swipe under the name */
 .lineup-name:hover .lineup-title,
 .lineup-name:focus-visible .lineup-title {
   background: linear-gradient(100deg, transparent 1.5%, var(--accent) 1.5% 98.5%, transparent 98.5%)
     0 68% / 100% 0.34em no-repeat;
-  color: var(--paper);
 }
 
 .lineup-name:focus-visible {
   outline: none;
 }
 
-/* berth count: superscript in the coach-livery blue/rust, never a border */
 .lineup-count {
   font-family: var(--font-mono);
   font-size: 0.45em;
@@ -312,13 +339,12 @@ body::before {
 
 .lineup-meta {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--paper-soft);
   margin-left: auto;
   white-space: nowrap;
 }
 
-/* on phones the meta line takes the whole next line under the name */
 @media (max-width: 560px) {
   .lineup-meta {
     margin-left: 0;
@@ -327,82 +353,68 @@ body::before {
   }
 }
 
-/* ── the ticket stub (create/join) ─────────────────────────────────────── */
+/* ── create form: printed-form fields inside its overlay ───────────────── */
 
-.ticket {
-  width: 100%;
-  max-width: 30rem;
-  border: 1.5px dashed var(--rule); /* perforation, not a panel */
-  padding: 1rem 1.1rem 1.2rem;
-  transform: rotate(-0.6deg);
-}
-
-.ticket .rulehead {
-  margin-bottom: 0.3rem;
-  color: var(--paper);
-}
-
-.ticket-help {
+.form-help {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--paper-soft);
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
 }
 
-.ticket-fields {
+.form-fields {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.8rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 
 .field-label {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   color: var(--paper-soft);
 }
 
-/* printed-form fields: an underline on the window, nothing filled */
-.ticket-fields input,
-.ticket-fields select {
+.form-fields input,
+.form-fields select {
   font-family: var(--font-mono);
-  font-size: 1rem; /* ≥16px: stops iOS zoom-on-focus */
+  font-size: 1rem; /* ≥16px: no iOS zoom-on-focus */
   color: var(--paper);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
-  padding: 0.55rem 0.1rem;
+  padding: 0.5rem 0.1rem;
   min-height: 44px;
   width: 100%;
   border-radius: 0;
 }
 
-.ticket-fields select option {
+.form-fields select option {
   background: #10152a;
   color: var(--paper);
 }
 
-.ticket-fields input::placeholder {
+.form-fields input::placeholder {
   color: var(--paper-soft);
 }
 
-.ticket-fields input:focus,
-.ticket-fields select:focus {
+.form-fields input:focus,
+.form-fields select:focus {
   outline: none;
   border-bottom-color: var(--accent);
 }
 
-/* the one loud element on the page: the boarding stamp in IR blue */
-.ticket-go {
+/* the one loud element on the page: a stamped block in IR blue */
+.go {
   align-self: flex-start;
   font-family: var(--font-board);
   font-weight: 400;
-  font-size: 1.05rem;
+  font-size: 1rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   background: var(--ir-blue);
@@ -414,70 +426,55 @@ body::before {
   transform: rotate(-1.2deg);
 }
 
+.go:hover {
+  background: var(--rust);
+}
+
 @media (max-width: 560px) {
-  .ticket {
-    max-width: none;
-    transform: none; /* a tilted full-width box clips at the edges on phones */
-  }
-  .ticket-go {
+  .go {
     align-self: stretch;
     text-align: center;
   }
 }
 
-.ticket-go:hover {
-  background: var(--rust);
+/* ── station page: one compact player, bottom-center, art everywhere else ── */
+
+.player {
+  position: fixed;
+  left: 50%;
+  bottom: 3rem;
+  transform: translateX(-50%);
+  width: min(34rem, calc(100vw - 2rem));
+  z-index: 5;
+  background: var(--overlay-bg);
+  -webkit-backdrop-filter: blur(var(--overlay-blur));
+  backdrop-filter: blur(var(--overlay-blur));
+  padding: 0.85rem 1.1rem 0.9rem;
 }
 
-/* ── station page: inside the coach ────────────────────────────────────── */
-
-#station {
-  max-width: 60rem;
-}
-
-.station-rulehead {
-  margin-bottom: clamp(1.4rem, 5vh, 3rem);
-  flex-wrap: wrap;
-  row-gap: 0.4rem;
-}
-
-.station-rulehead::after {
-  min-width: 2rem; /* the rule may shrink but never forces overflow */
-}
-
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 9px var(--accent);
-  animation: live 2.2s ease-in-out infinite;
-  align-self: center;
-  flex: none;
-}
-
-@keyframes live {
-  50% { opacity: 0.4; }
+.player-station {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-bottom: 0.25rem;
 }
 
 .station-title {
-  font-family: var(--font-board);
-  font-size: clamp(1.4rem, 5vw, 2rem);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--paper-soft);
   overflow-wrap: anywhere;
   min-width: 0;
 }
 
 .leave-link {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--paper-soft);
   background: none;
   border: 0;
   padding: 0 0.2rem;
-  min-height: 44px; /* ≥44px tap target without visible chrome */
+  min-height: 44px;
   margin-left: auto;
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -489,50 +486,28 @@ body::before {
   color: var(--accent);
 }
 
-.nowplaying {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.9rem;
-}
-
-.nowplaying-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--paper-soft);
-}
-
-/* the track title is what's playing on the phone speaker — marker under it */
-.nowplaying-title {
+/* the track title carries the player — Anton, marker under it */
+.player-track {
   font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(2rem, 8vw, 4.2rem);
-  line-height: 1;
-  overflow-wrap: anywhere;
-  max-width: 100%;
+  font-size: clamp(1.4rem, 4.5vw, 2rem);
+  line-height: 1.05;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--paper);
   background: linear-gradient(100deg, transparent 1%, var(--accent) 1% 99%, transparent 99%)
-    0 74% / 100% 0.3em no-repeat;
-}
-
-.ticker {
-  font-family: var(--font-mono);
-  font-size: clamp(1.6rem, 6vw, 2rem);
-  font-variant-numeric: tabular-nums;
-}
-
-.ticker-sep,
-.ticker-dur {
-  color: var(--paper-soft);
-  font-size: 1.05rem;
+    0 74% / 100% 0.28em no-repeat;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-bottom: 0.6rem;
 }
 
 .tape {
-  width: min(28rem, 100%);
+  width: 100%;
   height: 2px;
   background: var(--rule);
+  margin-bottom: 0.45rem;
 }
 
 .tape-fill {
@@ -541,42 +516,43 @@ body::before {
   background: var(--accent);
 }
 
-.listeners {
+.ticker {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
   font-family: var(--font-mono);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticker-sep,
+.ticker-dur {
+  color: var(--paper-soft);
   font-size: 0.85rem;
-  color: var(--paper);
 }
 
 .changer {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--paper-soft);
+  margin-left: auto;
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
-  margin-top: 0.6rem;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--paper-soft);
+  min-width: 0;
 }
 
 .changer select {
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: var(--paper);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
-  padding: 0.5rem 0.1rem;
+  padding: 0.6rem 0.1rem;
   min-height: 44px;
   border-radius: 0;
-  max-width: 100%;
-}
-
-@media (max-width: 560px) {
-  .changer {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    gap: 0.25rem;
-  }
+  max-width: 11rem;
 }
 
 .changer select option {
@@ -584,43 +560,63 @@ body::before {
   color: var(--paper);
 }
 
-/* boarded / got off — a running margin scribble, not toasts */
+@media (max-width: 560px) {
+  .changer {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .changer select {
+    max-width: 100%;
+    flex: 1;
+  }
+}
+
+/* join/leave notes: a faint margin scribble, top-right under the count */
 .event-log {
   list-style: none;
   padding: 0;
-  margin-top: 2.2rem;
-  max-width: 26rem;
+  position: fixed;
+  top: 3rem;
+  right: 1.1rem;
+  max-width: 14rem;
+  text-align: right;
+  z-index: 4;
 }
 
 .event {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: var(--paper-soft);
-  padding: 0.18rem 0;
-}
-
-.event::before {
-  content: "· ";
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  padding: 0.12rem 0;
 }
 
 .event-join {
   color: var(--paper);
 }
 
-/* sync readout: fine print, bottom right, like the printer's line on a chart.
-   Sits just above the footer so it stays visible on every screen size. */
+/* sync readout: fine print, bottom-right, above the footer */
 .sync-fineprint {
   position: fixed;
   right: 1rem;
   bottom: 2.4rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   color: var(--paper-soft);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   max-width: calc(100vw - 2rem);
   text-align: right;
+  z-index: 6;
 }
 
-/* ── footer: reservation-chart fine print ──────────────────────────────── */
+/* on phones the player sits above the sync line/footer with a little more room */
+@media (max-width: 560px) {
+  .player {
+    bottom: 3.6rem;
+  }
+}
+
+/* ── footer: fine print ────────────────────────────────────────────────── */
 
 .footer {
   position: fixed;
@@ -629,11 +625,11 @@ body::before {
   right: 0;
   padding: 0.5rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--paper-soft);
-  background: rgba(10, 13, 26, 0.88);
-  border-top: 1px solid var(--rule);
+  background: rgba(8, 10, 20, 0.6);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  z-index: 6;
 }

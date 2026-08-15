@@ -7,76 +7,82 @@
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
-  <body class="skin-warm">
+  <body class="skin-lobby">
     <div id="grain" aria-hidden="true"></div>
 
-    <header class="masthead">
-      <div class="masthead-main">
-        <p class="nameplate-deva">घर से दूर</p>
-        <!-- site name: ONE string; the destination-board treatment is pure CSS -->
-        <h1 class="wordmark" id="wordmark">Ghar Se Door</h1>
-        <p class="tagline">jo peeche chhoot gaya, saath sunte hain</p>
-      </div>
-      <div class="masthead-side">
-        <span class="wall-clock" id="wall-clock" title="local time">--:--</span>
-      </div>
+    <!-- corner chrome: only the clock top-left, listeners top-right (station page) -->
+    <div class="corner corner-tl">
+      <span class="wall-clock" id="wall-clock" title="local time">--:--</span>
+    </div>
+
+    <!-- hero title, painted into the open upper-left of the art.
+         Site name is ONE string (h1#wordmark); the Devanagari is the painted title. -->
+    <header class="hero">
+      <p class="hero-deva">घर से दूर</p>
+      <h1 class="wordmark" id="wordmark">Ghar Se Door</h1>
+      <p class="tagline">jo peeche chhoot gaya, saath sunte hain</p>
     </header>
 
     <main>
-      <!-- ── Lobby: the station wall. Names are the click target. ── -->
-      <section id="lobby">
-        <p class="rulehead">stations playing now</p>
-        <ul id="station-list" class="lineup"></ul>
-
-        <!-- create/join: ticket-stub form, plain words -->
-        <form id="create-form" class="ticket" autocomplete="off">
-          <p class="rulehead rulehead-quiet">Create a station</p>
-          <p class="ticket-help">Name it anything — if it already exists, you'll join it.</p>
-          <div class="ticket-fields">
-            <label class="field">
-              <span class="field-label">station name</span>
-              <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
-            </label>
-            <label class="field">
-              <span class="field-label">vibe</span>
-              <select id="create-vibe" title="vibe">
-                <option value="warm">window seat · rain, streetlights</option>
-                <option value="warm-night">night bus · one light on</option>
-                <option value="moody">platform · sodium lamps</option>
-              </select>
-            </label>
-            <label class="field">
-              <span class="field-label">first track</span>
-              <select id="create-track" title="track"></select>
-            </label>
-            <button type="submit" class="ticket-go">create &amp; join</button>
+      <!-- ── Lobby: station list + create form as light overlays on the art ── -->
+      <section id="lobby" class="lobby">
+        <div class="lobby-grid">
+          <div class="overlay overlay-list">
+            <p class="rulehead">stations playing now</p>
+            <ul id="station-list" class="lineup"></ul>
           </div>
-        </form>
+
+          <form id="create-form" class="overlay overlay-form" autocomplete="off">
+            <p class="rulehead rulehead-quiet">Create a station</p>
+            <p class="form-help">Name it anything — if it already exists, you'll join it.</p>
+            <div class="form-fields">
+              <label class="field">
+                <span class="field-label">station name</span>
+                <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
+              </label>
+              <label class="field">
+                <span class="field-label">vibe</span>
+                <select id="create-vibe" title="vibe">
+                  <option value="warm">window seat · rain, streetlights</option>
+                  <option value="warm-night">night bus · one light on</option>
+                  <option value="moody">platform · sodium lamps</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">first track</span>
+                <select id="create-track" title="track"></select>
+              </label>
+              <button type="submit" class="go">create &amp; join</button>
+            </div>
+          </form>
+        </div>
       </section>
 
-      <!-- ── Station page: the player, type straight on the window. ── -->
+      <!-- ── Station page: the art breathes; one compact player at the bottom ── -->
       <section id="station" hidden>
-        <p class="rulehead station-rulehead">
+        <div class="corner corner-tr">
           <span class="live-dot" aria-hidden="true"></span>
-          <span id="station-name" class="station-title">—</span>
-          <button id="leave-btn" class="leave-link" type="button">leave station</button>
-        </p>
+          <span id="listeners" class="listeners">1 listening</span>
+        </div>
 
-        <div class="nowplaying">
-          <p class="nowplaying-label">now playing</p>
-          <p id="track-title" class="nowplaying-title">—</p>
-          <p class="ticker">
-            <span id="position" class="ticker-pos" data-testid="position">0:00.0</span>
-            <span class="ticker-sep">/</span>
-            <span id="duration" class="ticker-dur">0:00</span>
-          </p>
-          <div class="tape"><div id="tape-progress" class="tape-fill"></div></div>
-          <p id="listeners" class="listeners">1 listening</p>
-
-          <label class="changer">
-            <span>change track:</span>
-            <select id="track-select"></select>
-          </label>
+        <div class="player">
+          <div class="player-main">
+            <p class="player-station">
+              <span id="station-name" class="station-title">—</span>
+              <button id="leave-btn" class="leave-link" type="button">leave</button>
+            </p>
+            <p id="track-title" class="player-track">—</p>
+            <div class="tape"><div id="tape-progress" class="tape-fill"></div></div>
+            <p class="ticker">
+              <span id="position" class="ticker-pos" data-testid="position">0:00.0</span>
+              <span class="ticker-sep">/</span>
+              <span id="duration" class="ticker-dur">0:00</span>
+              <label class="changer">
+                <span class="changer-label">track</span>
+                <select id="track-select"></select>
+              </label>
+            </p>
+          </div>
         </div>
 
         <ul id="event-log" class="event-log" aria-live="polite"></ul>

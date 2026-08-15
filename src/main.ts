@@ -99,7 +99,7 @@ function showLobby(): void {
   currentState = null;
   player.stop();
   history.replaceState(null, "", "#");
-  document.body.className = "skin-warm";
+  document.body.className = "skin-lobby";
   stationEl.hidden = true;
   lobbyEl.hidden = false;
 }
@@ -110,7 +110,7 @@ function showStation(state: StationStateMsg): void {
   // Keep the URL shareable: send this link to a friend, they land tuned in.
   history.replaceState(null, "", `#/s/${encodeURIComponent(state.name)}`);
   // Per-station theming: the station's vibe picks the visual skin.
-  document.body.className = `skin-${state.vibe}`;
+  document.body.className = `skin-${state.vibe} in-station`;
   stationNameEl.textContent = state.name;
   const track = socket.catalog.find((t) => t.id === state.trackId);
   trackTitleEl.textContent = track?.title ?? state.trackId;
