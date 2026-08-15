@@ -6,8 +6,8 @@ import { defineConfig } from "vite";
 export default defineConfig({
   server: {
     proxy: {
-      "/ws": { target: "ws://localhost:8787", ws: true },
-      "/media": { target: "http://localhost:8787" }
+      "/ws": { target: "ws://localhost:4600", ws: true },
+      "/media": { target: "http://localhost:4600" }
     }
   }
 });
