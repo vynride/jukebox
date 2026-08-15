@@ -71,7 +71,7 @@
 /* ── image slots: art per screen; current photos as fallbacks underneath ── */
 
 body.skin-lobby {
-  --art: url("/img/hero.jpg"), url("/img/rain-window.jpg");
+  --art: url("/img/hero.jpg");
   --accent: #f2c230;
   --accent-ink: #1a1404;
 }
@@ -126,7 +126,7 @@ body::before {
   background-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 70%, rgba(6, 8, 16, 0.5) 100%),
     var(--art);
-  background-size: auto, cover, cover;
+  background-size: auto, cover;
   background-position: center;
 }
 
@@ -188,9 +188,17 @@ body::before {
 /* ── the hero title, painted into the open upper-left of the art ───────── */
 
 .hero {
-  padding-top: clamp(4.5rem, 12vh, 8rem);
+  padding-top: clamp(4.5rem, 11vh, 7rem);
   margin-bottom: clamp(1.5rem, 4vh, 3rem);
   max-width: 100%;
+}
+
+/* on wide screens the title steps into the painting's open sky (the
+   platform scene is clear from ~35% across); on phones it stays left */
+@media (min-width: 900px) {
+  .hero {
+    margin-left: 34%;
+  }
 }
 
 /* very large Devanagari — sized to the viewport so it always reads as
@@ -246,6 +254,15 @@ body.in-station .hero {
   gap: 1rem;
   align-items: start;
   max-width: 68rem;
+}
+
+/* wide screens: overlays sit low-left, under the title's line of sight,
+   leaving the middle of the painting to the picture */
+@media (min-width: 900px) {
+  .lobby-grid {
+    margin-top: clamp(1rem, 6vh, 4rem);
+    max-width: 60rem;
+  }
 }
 
 @media (max-width: 760px) {
