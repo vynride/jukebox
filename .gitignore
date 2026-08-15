@@ -1,0 +1,7 @@
+# deps / build output
+node_modules/
+dist/
+
+# "bring your own cassette" drop-in dir — personal audio, NEVER committed.
+# The server auto-discovers and serves anything placed here (see README).
+media/
