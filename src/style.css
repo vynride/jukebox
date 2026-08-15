@@ -1,18 +1,20 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   Sur Adda — modern indie-rock look. One dark system, three lighting rigs.
+   Sur Adda — poster grammar, not component grammar.
 
-   Every skin is a gig: a full-bleed photograph behind a heavy dark scrim,
-   one hot accent colour, poster type (Anton, all-caps) and film grain.
-   The vibe class on <body> only swaps the photo + accent — same system.
+   The page is a gig poster: type IS the layout, set straight on a full-bleed
+   photograph under a dark scrim. Nothing lives in a box. Anton carries every
+   display line; everything small is lowercase mono, untracked, like a printed
+   note. The accent works as a marker-underline and one inverted ticket block —
+   never as a border. Two print artifacts, no more: an off-register second
+   impression of the wordmark, and a faint halftone dot screen in the scrim.
 
    warm       : red smoke over a festival crowd — the big amber gig
    warm-night : foggy highway, taillight streaks — the drive to the gig
    moody      : teal-lit crowd, hands up — the small dark venue
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Self-hosted fonts (public/fonts/, Google Fonts, OFL-licensed). */
+/* Self-hosted fonts (public/fonts/, Google Fonts, OFL — see LICENSE.md). */
 
-/* Anton — the poster face. Everything loud is set in this, uppercase. */
 @font-face {
   font-family: "Anton";
   src: url("/fonts/anton-latin.woff2") format("woff2");
@@ -20,7 +22,6 @@
   font-display: swap;
 }
 
-/* Yatra One (Devanagari) — kept for the सुर अड्डा stamp in the masthead. */
 @font-face {
   font-family: "Yatra One";
   src: url("/fonts/yatra-one-devanagari.woff2") format("woff2");
@@ -37,7 +38,6 @@
   unicode-range: U+0000-00FF, U+2000-206F, U+2122;
 }
 
-/* Karla — the workhorse for UI copy. */
 @font-face {
   font-family: "Karla";
   src: url("/fonts/karla-latin.woff2") format("woff2");
@@ -51,32 +51,28 @@
   --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* shared dark-stage constants — skins only change photo + accent */
   --ink: #f2f0ea;
-  --ink-soft: rgba(242, 240, 234, 0.62);
-  --panel: rgba(10, 10, 14, 0.76);
-  --panel-solid: #101014;
-  --line: rgba(242, 240, 234, 0.16);
-  --line-strong: rgba(242, 240, 234, 0.38);
+  --ink-soft: rgba(242, 240, 234, 0.6);
+  --rule: rgba(242, 240, 234, 0.22);
 }
 
 /* ── skins: the photo behind the show, and the one hot colour ──────────── */
 
 body.skin-warm {
   --backdrop: url("/img/stage-warm.jpg");
-  --accent: #ffb100;        /* amber wash */
+  --accent: #ffb100;
   --accent-ink: #140d02;
 }
 
 body.skin-warm-night {
   --backdrop: url("/img/highway-night.jpg");
-  --accent: #ff3b30;        /* taillight red */
-  --accent-ink: #160504;
+  --accent: #ff3b30;
+  --accent-ink: #fff2f1;
 }
 
 body.skin-moody {
   --backdrop: url("/img/crowd-teal.jpg");
-  --accent: #5ef2dc;        /* rig teal */
+  --accent: #5ef2dc;
   --accent-ink: #041412;
 }
 
@@ -92,26 +88,26 @@ body {
   background: #08080b;
   color: var(--ink);
   min-height: 100vh;
-  padding: 1.5rem clamp(1rem, 5vw, 4rem) 4.5rem;
+  padding: 1.6rem clamp(1rem, 5vw, 4.5rem) 5rem;
   overflow-x: hidden;
 }
 
-/* The show, full-bleed behind everything: photo under a heavy scrim so the
-   type always wins. Swapping the skin class cross-fades to another rig. */
+/* The show, full-bleed: photo under a heavy scrim so type always wins.
+   The faint radial-dot layer is the halftone screen — print artifact #2. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(180deg, rgba(6, 6, 9, 0.82) 0%, rgba(6, 6, 9, 0.6) 45%, rgba(6, 6, 9, 0.92) 100%),
+    radial-gradient(rgba(242, 240, 234, 0.045) 1px, transparent 1.4px),
+    linear-gradient(180deg, rgba(6, 6, 9, 0.84) 0%, rgba(6, 6, 9, 0.62) 45%, rgba(6, 6, 9, 0.93) 100%),
     var(--backdrop);
-  background-size: cover;
-  background-position: center;
-  transition: opacity 0.5s ease;
+  background-size: 7px 7px, auto, cover;
+  background-position: 0 0, center, center;
 }
 
-/* film grain over everything, always — it welds photo, panels and type */
+/* film grain over everything — welds photo and type into one print */
 #grain {
   position: fixed;
   inset: 0;
@@ -126,336 +122,388 @@ body::before {
   color: var(--accent-ink);
 }
 
-/* ── masthead: gig-poster headline ─────────────────────────────────────── */
+/* ── masthead ──────────────────────────────────────────────────────────── */
 
 .masthead {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: clamp(1.6rem, 4vw, 3rem);
+  margin-bottom: clamp(2rem, 5vw, 3.6rem);
 }
 
-/* The Devanagari nameplate rides small above the big latin wordmark —
-   a stamp, not the headline. */
-.wordmark {
+.nameplate-deva {
   font-family: var(--font-deva);
-  font-weight: 400;
-  font-size: 1.15rem;
-  letter-spacing: 0.08em;
+  font-size: 1.2rem;
   color: var(--accent);
   line-height: 1;
 }
 
-.wordmark-latin {
-  display: block;
+/* Print artifact #1: the wordmark's second, off-register impression.
+   Pure CSS (text-shadow), so the site name stays a one-string swap in HTML. */
+.wordmark {
   font-family: var(--font-poster);
-  font-size: clamp(3rem, 9vw, 5.5rem);
-  line-height: 0.95;
-  letter-spacing: 0.01em;
+  font-weight: 400;
+  font-size: clamp(3.2rem, 10vw, 6.5rem);
+  line-height: 0.92;
   text-transform: uppercase;
   color: var(--ink);
-  margin-top: 0.35rem;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+  margin-top: 0.3rem;
+  text-shadow: 0.045em 0.035em 0 var(--accent);
 }
 
 .tagline {
-  margin-top: 0.7rem;
+  margin-top: 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.32em;
+  font-size: 0.75rem;
   color: var(--ink-soft);
+}
+
+/* the clock hangs right and sits a touch off-level — deliberately */
+.masthead-side {
+  text-align: right;
 }
 
 .wall-clock {
+  display: inline-block;
   font-family: var(--font-mono);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--ink);
-  border: 1px solid var(--line-strong);
-  padding: 0.45rem 0.8rem;
-  background: var(--panel);
+  transform: rotate(1.5deg);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.2rem;
   white-space: nowrap;
 }
 
-/* ── lobby ─────────────────────────────────────────────────────────────── */
+/* ── ruled headings: a printed note with a rule running off it ─────────── */
 
-.section-label {
-  font-family: var(--font-poster);
-  font-weight: 400;
-  font-size: clamp(1.1rem, 3vw, 1.5rem);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  margin-bottom: 1rem;
-  border-left: 4px solid var(--accent);
-  padding-left: 0.7rem;
-}
-
-.section-sub {
-  font-family: var(--font-body);
+.rulehead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-family: var(--font-mono);
   font-size: 0.78rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  text-transform: none;
   color: var(--ink-soft);
+  margin-bottom: 0.4rem;
 }
 
-.station-list {
+.rulehead::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid var(--rule);
+  transform: translateY(-0.25em);
+}
+
+.rulehead-quiet::after {
+  content: none;
+}
+
+/* ── the lineup wall ───────────────────────────────────────────────────── */
+
+.lineup {
   list-style: none;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.8rem;
-  margin-bottom: 3rem;
+  margin: 0 0 3.2rem;
+  max-width: 60rem;
 }
 
-.station-card {
+.lineup-entry {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  padding: 1rem 1.1rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule); /* setlist sheet rules, not card boxes */
 }
 
-.station-card:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-2px);
-}
+/* poster bill: sizes tier and lines drift — nothing sits on one grid line */
+.lineup-tier-1 .lineup-name { font-size: clamp(2.1rem, 6vw, 3.4rem); }
+.lineup-tier-2 .lineup-name { font-size: clamp(1.7rem, 4.8vw, 2.6rem); }
+.lineup-tier-3 .lineup-name { font-size: clamp(1.4rem, 4vw, 2.1rem); }
+.lineup-tier-2 { margin-left: clamp(0rem, 4vw, 2.6rem); }
+.lineup-tier-3 { margin-left: clamp(0rem, 2vw, 1.2rem); }
 
-.station-card-name {
-  display: block;
+/* the name IS the button — bare type, no chrome */
+.lineup-name {
   font-family: var(--font-poster);
   font-weight: 400;
-  font-size: 1.15rem;
-  letter-spacing: 0.03em;
   text-transform: uppercase;
+  line-height: 1.05;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
 }
 
-/* setlist colour-coding by vibe on the card's left edge */
-.station-card.vibe-warm { border-left: 4px solid #ffb100; }
-.station-card.vibe-warm-night { border-left: 4px solid #ff3b30; }
-.station-card.vibe-moody { border-left: 4px solid #5ef2dc; }
+/* hover/focus = marker swipe under the name (angled ends, like a real pen) */
+.lineup-name:hover .lineup-title,
+.lineup-name:focus-visible .lineup-title {
+  background: linear-gradient(100deg, transparent 1.5%, var(--accent) 1.5% 98.5%, transparent 98.5%)
+    0 68% / 100% 0.34em no-repeat;
+}
 
-.station-card-meta {
-  font-size: 0.78rem;
+.lineup-name:focus-visible {
+  outline: none;
+}
+
+.lineup-count {
+  font-family: var(--font-mono);
+  font-size: 0.45em;
+  margin-left: 0.35em;
+  vertical-align: super;
+}
+
+.vibe-warm .lineup-count { color: #ffb100; }
+.vibe-warm-night .lineup-count { color: #ff3b30; }
+.vibe-moody .lineup-count { color: #5ef2dc; }
+
+/* the gig-listing line hangs right of the name */
+.lineup-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-left: auto;
+}
+
+/* ── the ticket stub (create/join) ─────────────────────────────────────── */
+
+.ticket {
+  max-width: 30rem;
+  border: 1.5px dashed var(--rule); /* perforation, not a panel */
+  padding: 1rem 1.1rem 1.2rem;
+  transform: rotate(-0.8deg);
+}
+
+.ticket-no {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.7rem;
+}
+
+.ticket .rulehead {
+  margin-bottom: 0.9rem;
+}
+
+.ticket-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* printed-form fields: an underline on the backdrop, nothing filled */
+.ticket-fields input,
+.ticket-fields select {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.35rem 0.1rem;
+  border-radius: 0;
+}
+
+.ticket-fields select option {
+  background: #101014;
+  color: var(--ink);
+}
+
+.ticket-fields input::placeholder {
   color: var(--ink-soft);
 }
 
-/* ── buttons ───────────────────────────────────────────────────────────── */
+.ticket-fields input:focus,
+.ticket-fields select:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
 
-.btn {
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 0.8rem;
+/* the one loud element on the page: inverted accent block */
+.ticket-go {
+  align-self: flex-start;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: 1.1rem;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  padding: 0.55rem 1rem;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.btn:hover { border-color: var(--accent); color: var(--accent); }
-
-.btn-loud,
-.btn-join {
   background: var(--accent);
-  border-color: var(--accent);
   color: var(--accent-ink);
+  border: 0;
+  padding: 0.45rem 1.2rem 0.35rem;
+  cursor: pointer;
 }
 
-.btn-loud:hover,
-.btn-join:hover {
-  background: transparent;
-  color: var(--accent);
+.ticket-go:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 rgba(6, 6, 9, 0.7);
 }
 
-.btn-quiet {
-  font-size: 0.68rem;
-  padding: 0.4rem 0.75rem;
-}
-
-/* ── create form ───────────────────────────────────────────────────────── */
-
-.create-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.create-row input,
-.create-row select {
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-}
-
-.create-row input::placeholder { color: var(--ink-soft); }
-.create-row input:focus,
-.create-row select:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
-
-.create-row input { flex: 2 1 220px; }
-.create-row select { flex: 1 1 150px; }
-
-/* ── the deck (station view): the stage monitor ────────────────────────── */
+/* ── station page: the poster dissolves the player ─────────────────────── */
 
 #station {
-  max-width: 680px;
-  margin: 0 auto;
+  max-width: 60rem;
 }
 
-.deck {
-  background: var(--panel);
-  border: 1px solid var(--line);
+.station-rulehead {
+  margin-bottom: clamp(1.6rem, 5vh, 3rem);
 }
 
-.deck-strip {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0.85rem 1.1rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.deck-lamp {
-  width: 9px;
-  height: 9px;
+.live-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-  animation: lamp 2.2s ease-in-out infinite;
+  box-shadow: 0 0 9px var(--accent);
+  animation: live 2.2s ease-in-out infinite;
+  align-self: center;
   flex: none;
 }
 
-@keyframes lamp {
-  50% { opacity: 0.45; }
+@keyframes live {
+  50% { opacity: 0.4; }
 }
 
-.deck-name {
+.station-title {
   font-family: var(--font-poster);
-  font-weight: 400;
-  font-size: clamp(1.3rem, 4.5vw, 2rem);
-  letter-spacing: 0.03em;
+  font-size: clamp(1.4rem, 4vw, 2rem);
   text-transform: uppercase;
-  flex: 1;
+  color: var(--ink);
 }
 
-.deck-face {
-  padding: 1.5rem 1.2rem 1.3rem;
-  display: grid;
-  gap: 1.05rem;
-}
-
-.deck-track-label {
-  display: block;
+.leave-link {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
+  font-size: 0.75rem;
   color: var(--ink-soft);
-  margin-bottom: 0.25rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
 }
 
-.deck-track-title {
-  font-family: var(--font-poster);
-  font-weight: 400;
-  font-size: clamp(1.5rem, 5vw, 2.2rem);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+.leave-link:hover {
   color: var(--accent);
 }
 
-.deck-position {
+.nowplaying {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.nowplaying-label {
   font-family: var(--font-mono);
-  font-size: 2.2rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* the track title is the headline of the night — accent marker behind it */
+.nowplaying-title {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: linear-gradient(100deg, transparent 1%, var(--accent) 1% 99%, transparent 99%)
+    0 74% / 100% 0.32em no-repeat;
+}
+
+.ticker {
+  font-family: var(--font-mono);
+  font-size: 2rem;
   font-variant-numeric: tabular-nums;
 }
 
-.position-sep,
-.position-duration {
+.ticker-sep,
+.ticker-dur {
   color: var(--ink-soft);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 
-.deck-tape {
-  height: 4px;
-  background: rgba(242, 240, 234, 0.14);
+.tape {
+  width: min(28rem, 100%);
+  height: 2px;
+  background: var(--rule);
 }
 
-.deck-tape-fill {
+.tape-fill {
   height: 100%;
   width: 0;
   background: var(--accent);
-  box-shadow: 0 0 12px var(--accent);
-}
-
-.deck-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.8rem;
-  flex-wrap: wrap;
 }
 
 .listeners {
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-.sync-badge {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--ink-soft);
+  font-size: 0.85rem;
+  color: var(--ink);
 }
 
-.deck-changer {
-  font-size: 0.8rem;
+.changer {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--ink-soft);
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
 }
 
-.deck-changer select {
-  font-family: var(--font-body);
-  border: 1px solid var(--line);
-  background: var(--panel-solid);
+.changer select {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   color: var(--ink);
-  padding: 0.35rem 0.55rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.2rem 0.1rem;
+  border-radius: 0;
 }
 
-/* ── event log (join/leave toasts) ─────────────────────────────────────── */
+.changer select option {
+  background: #101014;
+  color: var(--ink);
+}
 
+/* join/leave notes: a running margin scribble, not toast components */
 .event-log {
   list-style: none;
   padding: 0;
-  margin-top: 1.3rem;
-  display: grid;
-  gap: 0.3rem;
+  margin-top: 2.2rem;
+  max-width: 26rem;
 }
 
 .event {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.4rem 0.75rem;
-  border-left: 2px solid var(--line-strong);
-  background: var(--panel);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  padding: 0.18rem 0;
+}
+
+.event::before {
+  content: "· ";
+}
+
+.event-join {
+  color: var(--ink);
+}
+
+/* sync readout: fine print, bottom right, where a printer's mark would sit */
+.sync-fineprint {
+  position: fixed;
+  right: 1rem;
+  bottom: 2.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
   color: var(--ink-soft);
 }
 
-.event-join { border-left-color: var(--accent); color: var(--ink); }
-.event-leave { border-left-color: #ff3b30; }
-
-/* ── footer ────────────────────────────────────────────────────────────── */
+/* ── footer: ticket fine print ─────────────────────────────────────────── */
 
 .footer {
   position: fixed;
@@ -464,8 +512,8 @@ body::before {
   right: 0;
   padding: 0.45rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: var(--ink-soft);
   background: rgba(8, 8, 11, 0.88);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }

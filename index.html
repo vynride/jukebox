@@ -11,22 +11,28 @@
     <div id="grain" aria-hidden="true"></div>
 
     <header class="masthead">
-      <div class="masthead-sign">
-        <h1 class="wordmark">सुर अड्डा <span class="wordmark-latin">Sur Adda</span></h1>
+      <div>
+        <p class="nameplate-deva">सुर अड्डा</p>
+        <!-- site name: ONE string; the off-register print copy is pure CSS -->
+        <h1 class="wordmark" id="wordmark">SUR ADDA</h1>
         <p class="tagline">har adda, ek dhun — one station, any vibe</p>
       </div>
-      <div class="wall-clock" id="wall-clock" title="local time">--:--</div>
+      <div class="masthead-side">
+        <span class="wall-clock" id="wall-clock" title="local time">--:--</span>
+      </div>
     </header>
 
     <main>
-      <!-- ── Lobby: every station anyone has created, plus the create form ── -->
+      <!-- ── Lobby: the lineup wall. Type on the backdrop, names are targets. ── -->
       <section id="lobby">
-        <h2 class="section-label">stations chalu hain</h2>
-        <ul id="station-list" class="station-list"></ul>
+        <p class="rulehead">stations chalu hain — aaj ki lineup</p>
+        <ul id="station-list" class="lineup"></ul>
 
-        <form id="create-form" class="create-form" autocomplete="off">
-          <h2 class="section-label">apna adda kholo <span class="section-sub">— name it anything; if it exists, you join it</span></h2>
-          <div class="create-row">
+        <!-- create/join: a ticket stub, not a form panel -->
+        <form id="create-form" class="ticket" autocomplete="off">
+          <p class="ticket-no">adda pass · № 4600 · admit all</p>
+          <p class="rulehead rulehead-quiet">apna adda kholo — name it anything; if it exists, you join it</p>
+          <div class="ticket-fields">
             <input id="create-name" type="text" placeholder="e.g. Shillong Bedroom Tapes" required maxlength="60" />
             <select id="create-vibe" title="vibe">
               <option value="warm">warm · din ka adda</option>
@@ -34,46 +40,38 @@
               <option value="moody">moody · andheri gali</option>
             </select>
             <select id="create-track" title="track"></select>
-            <button type="submit" class="btn btn-loud">chalu karo</button>
+            <button type="submit" class="ticket-go">chalu karo</button>
           </div>
         </form>
       </section>
 
-      <!-- ── Station: the deck. One object, everything diegetic. ── -->
+      <!-- ── Station: the poster page. No panel — type straight on the show. ── -->
       <section id="station" hidden>
-        <div class="deck">
-          <div class="deck-strip">
-            <span class="deck-lamp" aria-hidden="true"></span>
-            <span id="station-name" class="deck-name">—</span>
-            <button id="leave-btn" class="btn btn-quiet" type="button">bahar niklo</button>
-          </div>
+        <p class="rulehead station-rulehead">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="station-name" class="station-title">—</span>
+          <button id="leave-btn" class="leave-link" type="button">bahar niklo</button>
+        </p>
 
-          <div class="deck-face">
-            <div class="deck-track">
-              <span class="deck-track-label">ab baj raha hai</span>
-              <span id="track-title" class="deck-track-title">—</span>
-            </div>
+        <div class="nowplaying">
+          <p class="nowplaying-label">ab baj raha hai</p>
+          <p id="track-title" class="nowplaying-title">—</p>
+          <p class="ticker">
+            <span id="position" class="ticker-pos" data-testid="position">0:00.0</span>
+            <span class="ticker-sep">/</span>
+            <span id="duration" class="ticker-dur">0:00</span>
+          </p>
+          <div class="tape"><div id="tape-progress" class="tape-fill"></div></div>
+          <p id="listeners" class="listeners">sab sun rahe hain — 1 log</p>
 
-            <div class="deck-position">
-              <span id="position" class="position-readout" data-testid="position">0:00.0</span>
-              <span class="position-sep">/</span>
-              <span id="duration" class="position-duration">0:00</span>
-            </div>
-            <div class="deck-tape"><div id="tape-progress" class="deck-tape-fill"></div></div>
-
-            <div class="deck-meta">
-              <span id="listeners" class="listeners">sab sun rahe hain — 1 log</span>
-              <span id="sync-badge" class="sync-badge" title="clock offset vs server">sync: —</span>
-            </div>
-
-            <label class="deck-changer">
-              badlo cassette:
-              <select id="track-select"></select>
-            </label>
-          </div>
+          <label class="changer">
+            badlo cassette:
+            <select id="track-select"></select>
+          </label>
         </div>
 
         <ul id="event-log" class="event-log" aria-live="polite"></ul>
+        <span id="sync-badge" class="sync-fineprint" title="clock offset vs server">sync: —</span>
       </section>
     </main>
 

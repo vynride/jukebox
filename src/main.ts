@@ -60,18 +60,19 @@ const VIBE_LABEL: Record<string, string> = {
 };
 
 function renderStations(list: StationSummary[]): void {
+  // Festival-lineup wall: each station is a big type line set straight on
+  // the backdrop; the NAME is the click target (no separate join button).
   stationListEl.replaceChildren(
-    ...list.map((s) => {
+    ...list.map((s, i) => {
       const li = document.createElement("li");
-      li.className = `station-card vibe-${s.vibe}`;
+      li.className = `lineup-entry lineup-tier-${(i % 3) + 1} vibe-${s.vibe}`;
       const label = s.listeners === 1 ? "1 log" : `${s.listeners} log`;
       li.innerHTML = `
-        <div class="station-card-text">
-          <span class="station-card-name"></span>
-          <span class="station-card-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `sun rahe hain — ${label}` : "khaali hai"}</span>
-        </div>
-        <button class="btn btn-join" type="button">suno</button>`;
-      li.querySelector(".station-card-name")!.textContent = s.name;
+        <button class="lineup-name" type="button">
+          <span class="lineup-title"></span>${s.listeners > 0 ? `<sup class="lineup-count">${s.listeners}</sup>` : ""}
+        </button>
+        <span class="lineup-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `sun rahe hain — ${label}` : "khaali hai"}</span>`;
+      li.querySelector(".lineup-title")!.textContent = s.name;
       li.querySelector("button")!.addEventListener("click", () => {
         console.log(`[ui] join click: ${s.name}`);
         unlockAudio(); // the click is our user gesture: unlock the AudioContext
