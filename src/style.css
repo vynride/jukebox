@@ -1,17 +1,26 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   Sur Adda — one design system, two temperature registers.
+   Sur Adda — modern indie-rock look. One dark system, three lighting rigs.
 
-   warm       : the daytime adda — cream/aged paper, postbox red, turmeric,
-                enamel indigo. Salon chatter, dhaba steam.
-   warm-night : same vernacular after dark — deep indigo ground, warm lamps.
-   moody      : the indie register — near-black indigo, smoke grey, one hot
-                amber accent. Night bus windows.
+   Every skin is a gig: a full-bleed photograph behind a heavy dark scrim,
+   one hot accent colour, poster type (Anton, all-caps) and film grain.
+   The vibe class on <body> only swaps the photo + accent — same system.
 
-   Flat colour + grain. No gradients-as-decoration, no glass, no Inter.
+   warm       : red smoke over a festival crowd — the big amber gig
+   warm-night : foggy highway, taillight streaks — the drive to the gig
+   moody      : teal-lit crowd, hands up — the small dark venue
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Self-hosted (public/fonts/, from Google Fonts, OFL-licensed).
-   Yatra One: hand-painted-signboard display face, Latin + Devanagari. */
+/* Self-hosted fonts (public/fonts/, Google Fonts, OFL-licensed). */
+
+/* Anton — the poster face. Everything loud is set in this, uppercase. */
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Yatra One (Devanagari) — kept for the सुर अड्डा stamp in the masthead. */
 @font-face {
   font-family: "Yatra One";
   src: url("/fonts/yatra-one-devanagari.woff2") format("woff2");
@@ -28,7 +37,7 @@
   unicode-range: U+0000-00FF, U+2000-206F, U+2122;
 }
 
-/* Karla: the workhorse. */
+/* Karla — the workhorse for UI copy. */
 @font-face {
   font-family: "Karla";
   src: url("/fonts/karla-latin.woff2") format("woff2");
@@ -37,53 +46,38 @@
 }
 
 :root {
-  --font-display: "Yatra One", "Georgia", serif;
-  --font-body: "Karla", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-poster: "Anton", "Arial Narrow", Impact, sans-serif;
+  --font-deva: "Yatra One", serif;
+  --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* shared dark-stage constants — skins only change photo + accent */
+  --ink: #f2f0ea;
+  --ink-soft: rgba(242, 240, 234, 0.62);
+  --panel: rgba(10, 10, 14, 0.76);
+  --panel-solid: #101014;
+  --line: rgba(242, 240, 234, 0.16);
+  --line-strong: rgba(242, 240, 234, 0.38);
 }
 
-/* ── skins ─────────────────────────────────────────────────────────────── */
+/* ── skins: the photo behind the show, and the one hot colour ──────────── */
 
 body.skin-warm {
-  --ground: #f3e9d2;        /* aged paper */
-  --ground-2: #eadfc3;
-  --ink: #26221b;
-  --ink-soft: #6d6250;
-  --loud: #c0392b;          /* postbox red */
-  --loud-ink: #f9f2e0;
-  --accent: #d9a404;        /* turmeric */
-  --enamel: #1d4e89;        /* enamel-sign indigo */
-  --deck: #f9f2e0;
-  --deck-edge: #26221b;
-  --lamp: #2e9e4f;
+  --backdrop: url("/img/stage-warm.jpg");
+  --accent: #ffb100;        /* amber wash */
+  --accent-ink: #140d02;
 }
 
 body.skin-warm-night {
-  --ground: #1b2440;        /* night highway indigo */
-  --ground-2: #16203a;
-  --ink: #f0e6cd;
-  --ink-soft: #9aa0b5;
-  --loud: #e8542f;          /* brake-light orange-red */
-  --loud-ink: #1b2440;
-  --accent: #f2b134;        /* sodium-lamp amber */
-  --enamel: #7fb3d5;
-  --deck: #232e4f;
-  --deck-edge: #0d1226;
-  --lamp: #f2b134;
+  --backdrop: url("/img/highway-night.jpg");
+  --accent: #ff3b30;        /* taillight red */
+  --accent-ink: #160504;
 }
 
 body.skin-moody {
-  --ground: #101318;        /* near-black indigo */
-  --ground-2: #0b0d11;
-  --ink: #d8d5cd;
-  --ink-soft: #6f7480;
-  --loud: #ffab2e;          /* the one hot thing */
-  --loud-ink: #14110a;
-  --accent: #ffab2e;
-  --enamel: #3d4351;
-  --deck: #171b22;
-  --deck-edge: #05060a;
-  --lamp: #ffab2e;
+  --backdrop: url("/img/crowd-teal.jpg");
+  --accent: #5ef2dc;        /* rig teal */
+  --accent-ink: #041412;
 }
 
 /* ── base ──────────────────────────────────────────────────────────────── */
@@ -95,83 +89,115 @@ body.skin-moody {
 
 body {
   font-family: var(--font-body);
-  background: var(--ground);
+  background: #08080b;
   color: var(--ink);
   min-height: 100vh;
-  padding: 1.5rem clamp(1rem, 5vw, 4rem) 4rem;
-  transition: background 0.5s ease, color 0.5s ease;
+  padding: 1.5rem clamp(1rem, 5vw, 4rem) 4.5rem;
   overflow-x: hidden;
 }
 
-/* print-imperfection grain over everything, always */
+/* The show, full-bleed behind everything: photo under a heavy scrim so the
+   type always wins. Swapping the skin class cross-fades to another rig. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(180deg, rgba(6, 6, 9, 0.82) 0%, rgba(6, 6, 9, 0.6) 45%, rgba(6, 6, 9, 0.92) 100%),
+    var(--backdrop);
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.5s ease;
+}
+
+/* film grain over everything, always — it welds photo, panels and type */
 #grain {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: 0.55;
+  opacity: 0.5;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ── masthead ──────────────────────────────────────────────────────────── */
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ── masthead: gig-poster headline ─────────────────────────────────────── */
 
 .masthead {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: clamp(1.6rem, 4vw, 3rem);
 }
 
+/* The Devanagari nameplate rides small above the big latin wordmark —
+   a stamp, not the headline. */
 .wordmark {
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 6vw, 3.6rem);
-  line-height: 1.05;
-  color: var(--loud);
-  transform: rotate(-1.2deg); /* hand-painted signboards are never level */
-  text-shadow: 3px 3px 0 var(--accent);
+  font-family: var(--font-deva);
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  line-height: 1;
 }
 
 .wordmark-latin {
   display: block;
-  font-size: 0.32em;
-  letter-spacing: 0.35em;
+  font-family: var(--font-poster);
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--ink);
-  text-shadow: none;
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
 }
 
 .tagline {
-  margin-top: 0.6rem;
+  margin-top: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
   color: var(--ink-soft);
-  font-style: italic;
 }
 
 .wall-clock {
   font-family: var(--font-mono);
-  font-size: 1.4rem;
-  border: 2px solid var(--ink);
-  padding: 0.35rem 0.7rem;
-  background: var(--deck);
-  box-shadow: 4px 4px 0 var(--ink);
-  transform: rotate(1deg);
+  font-size: 1.1rem;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  padding: 0.45rem 0.8rem;
+  background: var(--panel);
   white-space: nowrap;
 }
 
 /* ── lobby ─────────────────────────────────────────────────────────────── */
 
 .section-label {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--ink);
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid var(--accent);
+  padding-left: 0.7rem;
 }
 
 .section-sub {
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--ink-soft);
 }
 
@@ -180,7 +206,7 @@ body {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.9rem;
+  gap: 0.8rem;
   margin-bottom: 3rem;
 }
 
@@ -189,28 +215,33 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
-  padding: 0.9rem 1rem;
-  background: var(--deck);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  padding: 1rem 1.1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.station-card:nth-child(odd) { transform: rotate(-0.5deg); }
-.station-card:nth-child(even) { transform: rotate(0.4deg); }
+.station-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
 
 .station-card-name {
   display: block;
-  font-family: var(--font-display);
+  font-family: var(--font-poster);
+  font-weight: 400;
   font-size: 1.15rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
-/* enamel-sign colour coding by vibe on the card's left edge */
-.station-card.vibe-warm { border-left: 8px solid var(--accent); }
-.station-card.vibe-warm-night { border-left: 8px solid var(--enamel); }
-.station-card.vibe-moody { border-left: 8px solid #22262e; }
+/* setlist colour-coding by vibe on the card's left edge */
+.station-card.vibe-warm { border-left: 4px solid #ffb100; }
+.station-card.vibe-warm-night { border-left: 4px solid #ff3b30; }
+.station-card.vibe-moody { border-left: 4px solid #5ef2dc; }
 
 .station-card-meta {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ink-soft);
 }
 
@@ -218,30 +249,36 @@ body {
 
 .btn {
   font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.9rem;
-  border: 2px solid var(--ink);
-  background: var(--deck);
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  border: 1px solid var(--line-strong);
+  background: transparent;
   color: var(--ink);
-  padding: 0.45rem 0.9rem;
+  padding: 0.55rem 1rem;
   cursor: pointer;
-  box-shadow: 3px 3px 0 var(--ink);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
 
 .btn-loud,
 .btn-join {
-  background: var(--loud);
-  color: var(--loud-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-loud:hover,
+.btn-join:hover {
+  background: transparent;
+  color: var(--accent);
 }
 
 .btn-quiet {
-  font-size: 0.75rem;
-  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 0.68rem;
+  padding: 0.4rem 0.75rem;
 }
 
 /* ── create form ───────────────────────────────────────────────────────── */
@@ -256,81 +293,91 @@ body {
 .create-row select {
   font-family: var(--font-body);
   font-size: 0.95rem;
-  padding: 0.5rem 0.7rem;
-  border: 2px solid var(--ink);
-  background: var(--deck);
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
   color: var(--ink);
 }
+
+.create-row input::placeholder { color: var(--ink-soft); }
+.create-row input:focus,
+.create-row select:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
 
 .create-row input { flex: 2 1 220px; }
 .create-row select { flex: 1 1 150px; }
 
-/* ── the deck (station view) ───────────────────────────────────────────── */
+/* ── the deck (station view): the stage monitor ────────────────────────── */
 
 #station {
-  max-width: 640px;
+  max-width: 680px;
   margin: 0 auto;
 }
 
 .deck {
-  background: var(--deck);
-  border: 3px solid var(--deck-edge);
-  box-shadow: 8px 8px 0 var(--deck-edge);
-  transform: rotate(-0.4deg);
+  background: var(--panel);
+  border: 1px solid var(--line);
 }
 
 .deck-strip {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  background: var(--loud);
-  color: var(--loud-ink);
-  padding: 0.7rem 1rem;
-  border-bottom: 3px solid var(--deck-edge);
+  gap: 0.8rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .deck-lamp {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--lamp);
-  box-shadow: 0 0 8px var(--lamp);
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
   animation: lamp 2.2s ease-in-out infinite;
+  flex: none;
 }
 
 @keyframes lamp {
-  50% { opacity: 0.55; }
+  50% { opacity: 0.45; }
 }
 
 .deck-name {
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 4vw, 1.7rem);
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 4.5vw, 2rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   flex: 1;
 }
 
 .deck-face {
-  padding: 1.4rem 1.2rem 1.2rem;
+  padding: 1.5rem 1.2rem 1.3rem;
   display: grid;
-  gap: 1rem;
+  gap: 1.05rem;
 }
 
 .deck-track-label {
   display: block;
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
   text-transform: uppercase;
-  letter-spacing: 0.25em;
+  letter-spacing: 0.3em;
   color: var(--ink-soft);
+  margin-bottom: 0.25rem;
 }
 
 .deck-track-title {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--accent);
 }
 
 .deck-position {
   font-family: var(--font-mono);
-  font-size: 2rem;
+  font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .position-sep,
@@ -340,20 +387,15 @@ body {
 }
 
 .deck-tape {
-  height: 10px;
-  border: 2px solid var(--ink);
-  background: var(--ground-2);
+  height: 4px;
+  background: rgba(242, 240, 234, 0.14);
 }
 
 .deck-tape-fill {
   height: 100%;
   width: 0;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--accent) 0 6px,
-    transparent 6px 12px
-  ); /* halftone-ish tape stripe, not a gradient fill */
-  background-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
 
 .deck-meta {
@@ -365,12 +407,13 @@ body {
 }
 
 .listeners {
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .sync-badge {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--ink-soft);
 }
 
@@ -384,10 +427,10 @@ body {
 
 .deck-changer select {
   font-family: var(--font-body);
-  border: 2px solid var(--ink);
-  background: var(--deck);
+  border: 1px solid var(--line);
+  background: var(--panel-solid);
   color: var(--ink);
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.55rem;
 }
 
 /* ── event log (join/leave toasts) ─────────────────────────────────────── */
@@ -395,21 +438,22 @@ body {
 .event-log {
   list-style: none;
   padding: 0;
-  margin-top: 1.4rem;
+  margin-top: 1.3rem;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .event {
-  font-size: 0.85rem;
-  padding: 0.35rem 0.7rem;
-  border-left: 4px solid var(--ink-soft);
-  background: var(--ground-2);
-  transform: rotate(-0.2deg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-left: 2px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--ink-soft);
 }
 
-.event-join { border-left-color: var(--lamp); }
-.event-leave { border-left-color: var(--loud); }
+.event-join { border-left-color: var(--accent); color: var(--ink); }
+.event-leave { border-left-color: #ff3b30; }
 
 /* ── footer ────────────────────────────────────────────────────────────── */
 
@@ -418,10 +462,10 @@ body {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0.4rem 1rem;
+  padding: 0.45rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--ink-soft);
-  background: var(--ground-2);
-  border-top: 1px solid var(--ink-soft);
+  background: rgba(8, 8, 11, 0.88);
+  border-top: 1px solid var(--line);
 }

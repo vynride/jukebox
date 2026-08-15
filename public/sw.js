@@ -90,7 +90,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isImmutableAsset = url.pathname.startsWith("/assets/") || url.pathname.startsWith("/fonts/");
+  const isImmutableAsset =
+    url.pathname.startsWith("/assets/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/img/");
   event.respondWith(
     (async () => {
       const cache = await caches.open(SHELL_CACHE);

@@ -107,7 +107,9 @@ Every station has a shareable link (`/#/s/Night%20Bus%20to%20Chandigarh`) —
 send it to a friend and they land already tuned in, one tap to unmute.
 
 Each station carries a `vibe` that picks its visual skin — "one station, any
-vibe", literally:
+vibe", literally. Skins are dark and photographic: a full-bleed gig / night-road
+photograph per vibe under a heavy scrim, Anton poster type, film grain —
+imagery credited in `public/img/CREDITS.md`.
 
 | seeded station | world | vibe/skin |
 |---|---|---|
