@@ -161,6 +161,8 @@ socket.on("synced", ({ offsetMs, rttMs }) => {
 
 socket.on("station-state", (state) => {
   currentState = state;
+  // Join complete — clear any "resyncing…" status left by the reconnect path.
+  connStatusEl.textContent = `station chalu hai · aap ${socket.clientId} ho`;
   showStation(state);
   const track = socket.catalog.find((t) => t.id === state.trackId);
   if (!track) return;
