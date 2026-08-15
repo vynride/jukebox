@@ -1,0 +1,207 @@
+/**
+ * WebSocket client with clock synchronization and resilient reconnect.
+ *
+ * Every time a socket opens (first connect AND every reconnect) we re-measure
+ * the clock offset against the server before doing anything else — a laptop
+ * that slept through a wifi drop may wake with a very different clock error.
+ */
+import { estimateOffset, sampleOffset, type OffsetSample } from "../lib/sync/clock";
+
+export interface Track {
+  id: string;
+  title: string;
+  src: string;
+  kind: "committed" | "cassette";
+}
+
+export interface StationSummary {
+  id: string;
+  name: string;
+  vibe: string;
+  trackId: string;
+  listeners: number;
+}
+
+export interface StationStateMsg {
+  type: "station-state" | "track-change";
+  stationId: string;
+  name: string;
+  vibe: string;
+  trackId: string;
+  /** Server-clock timestamp the current track started at — the sync anchor. */
+  startedAtServerMs: number;
+  serverNow: number;
+  members: string[];
+}
+
+type Events = {
+  synced: { offsetMs: number; rttMs: number };
+  hello: { clientId: string; catalog: Track[]; stations: StationSummary[] };
+  stations: StationSummary[];
+  "station-state": StationStateMsg;
+  "member-joined": { clientId: string; members: string[] };
+  "member-left": { clientId: string; members: string[] };
+  error: { message: string };
+  status: string;
+};
+
+const PING_COUNT = 7;
+
+export class SyncedSocket {
+  clientId = "?";
+  catalog: Track[] = [];
+  stations: StationSummary[] = [];
+  /** Estimated (serverClock − localClock), refreshed on every (re)connect. */
+  offsetMs = 0;
+  bestRttMs = Infinity;
+
+  /** The station we want to be in — survives reconnects. */
+  desiredStation: string | null = null;
+
+  private ws: WebSocket | null = null;
+  private attempt = 0;
+  private samples: OffsetSample[] = [];
+  private pingT0 = 0;
+  private closedByUs = false;
+  private listeners = new Map<keyof Events, Set<(payload: never) => void>>();
+
+  on<K extends keyof Events>(type: K, fn: (payload: Events[K]) => void): void {
+    if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+    this.listeners.get(type)!.add(fn as (payload: never) => void);
+  }
+
+  private emit<K extends keyof Events>(type: K, payload: Events[K]): void {
+    for (const fn of this.listeners.get(type) ?? []) (fn as (p: Events[K]) => void)(payload);
+  }
+
+  /** The server clock, reconstructed locally: local time + measured offset. */
+  serverNow(): number {
+    return Date.now() + this.offsetMs;
+  }
+
+  connect(): void {
+    this.closedByUs = false;
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    this.ws = new WebSocket(`${proto}//${location.host}/ws`);
+
+    this.ws.addEventListener("open", () => {
+      this.attempt = 0;
+      // Step 1 of every connection: measure the clock offset BEFORE any
+      // playback decisions. Reconnects re-run this too.
+      this.beginOffsetSampling();
+    });
+
+    this.ws.addEventListener("message", (ev) => this.handleMessage(String(ev.data)));
+
+    this.ws.addEventListener("close", () => {
+      if (this.closedByUs) return;
+      // Exponential backoff with jitter: 0.5s, 1s, 2s, 4s, capped at 8s.
+      const delay = Math.min(500 * 2 ** this.attempt, 8000) + Math.random() * 250;
+      this.attempt += 1;
+      this.emit("status", `disconnected — retrying in ${(delay / 1000).toFixed(1)}s`);
+      setTimeout(() => this.connect(), delay);
+    });
+  }
+
+  close(): void {
+    this.closedByUs = true;
+    this.ws?.close();
+  }
+
+  send(msg: object): void {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
+  }
+
+  createStation(name: string, vibe: string, trackId: string): void {
+    this.desiredStation = name;
+    this.send({ type: "create-station", name, vibe, trackId });
+  }
+
+  joinStation(name: string): void {
+    this.desiredStation = name;
+    this.send({ type: "join-station", name });
+  }
+
+  leaveStation(): void {
+    this.desiredStation = null;
+    this.send({ type: "leave-station" });
+  }
+
+  changeTrack(trackId: string): void {
+    this.send({ type: "change-track", trackId });
+  }
+
+  // -- clock offset sampling ------------------------------------------------
+
+  private beginOffsetSampling(): void {
+    this.samples = [];
+    this.sendPing();
+  }
+
+  private sendPing(): void {
+    this.pingT0 = Date.now();
+    this.send({ type: "ping", t0: this.pingT0 });
+  }
+
+  private handlePong(t0: number, serverNowMs: number): void {
+    // (t0, serverNow, t1) → one NTP-style sample; math lives in lib/sync/clock.
+    this.samples.push(sampleOffset(t0, serverNowMs, Date.now()));
+    if (this.samples.length < PING_COUNT) {
+      // Space pings out a touch so they don't all share one congested burst.
+      setTimeout(() => this.sendPing(), 30);
+      return;
+    }
+    // All samples in: trust the minimum-RTT one (see estimateOffset docs).
+    this.offsetMs = estimateOffset(this.samples);
+    this.bestRttMs = Math.min(...this.samples.map((s) => s.rttMs));
+    this.emit("synced", { offsetMs: this.offsetMs, rttMs: this.bestRttMs });
+
+    // If we were in a station before this (re)connection, rejoin it now.
+    // The server answers with fresh station-state carrying the ORIGINAL
+    // startedAtServerMs, so the player reschedules at the station's current
+    // position — the track resumes where the station is, never from zero.
+    if (this.desiredStation) {
+      this.emit("status", "resyncing into station…");
+      this.send({ type: "join-station", name: this.desiredStation });
+    }
+  }
+
+  // -- message dispatch -----------------------------------------------------
+
+  private handleMessage(raw: string): void {
+    let msg: any;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    switch (msg.type) {
+      case "pong":
+        this.handlePong(msg.t0, msg.serverNow);
+        break;
+      case "hello":
+        this.clientId = msg.clientId;
+        this.catalog = msg.catalog;
+        this.stations = msg.stations;
+        this.emit("hello", msg);
+        break;
+      case "stations":
+        this.stations = msg.stations;
+        this.emit("stations", msg.stations);
+        break;
+      case "station-state":
+      case "track-change":
+        this.emit("station-state", msg);
+        break;
+      case "member-joined":
+        this.emit("member-joined", msg);
+        break;
+      case "member-left":
+        this.emit("member-left", msg);
+        break;
+      case "error":
+        this.emit("error", msg);
+        break;
+    }
+  }
+}

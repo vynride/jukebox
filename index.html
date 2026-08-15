@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sur Adda — har adda, ek dhun</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="skin-warm">
+    <div id="grain" aria-hidden="true"></div>
+
+    <header class="masthead">
+      <div class="masthead-sign">
+        <h1 class="wordmark">सुर अड्डा <span class="wordmark-latin">Sur Adda</span></h1>
+        <p class="tagline">har adda, ek dhun — one station, any vibe</p>
+      </div>
+      <div class="wall-clock" id="wall-clock" title="local time">--:--</div>
+    </header>
+
+    <main>
+      <!-- ── Lobby: every station anyone has created, plus the create form ── -->
+      <section id="lobby">
+        <h2 class="section-label">stations chalu hain</h2>
+        <ul id="station-list" class="station-list"></ul>
+
+        <form id="create-form" class="create-form" autocomplete="off">
+          <h2 class="section-label">apna adda kholo <span class="section-sub">— name it anything; if it exists, you join it</span></h2>
+          <div class="create-row">
+            <input id="create-name" type="text" placeholder="e.g. Shillong Bedroom Tapes" required maxlength="60" />
+            <select id="create-vibe" title="vibe">
+              <option value="warm">warm · din ka adda</option>
+              <option value="warm-night">warm · raat ki gaadi</option>
+              <option value="moody">moody · andheri gali</option>
+            </select>
+            <select id="create-track" title="track"></select>
+            <button type="submit" class="btn btn-loud">chalu karo</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ── Station: the deck. One object, everything diegetic. ── -->
+      <section id="station" hidden>
+        <div class="deck">
+          <div class="deck-strip">
+            <span class="deck-lamp" aria-hidden="true"></span>
+            <span id="station-name" class="deck-name">—</span>
+            <button id="leave-btn" class="btn btn-quiet" type="button">bahar niklo</button>
+          </div>
+
+          <div class="deck-face">
+            <div class="deck-track">
+              <span class="deck-track-label">ab baj raha hai</span>
+              <span id="track-title" class="deck-track-title">—</span>
+            </div>
+
+            <div class="deck-position">
+              <span id="position" class="position-readout" data-testid="position">0:00.0</span>
+              <span class="position-sep">/</span>
+              <span id="duration" class="position-duration">0:00</span>
+            </div>
+            <div class="deck-tape"><div id="tape-progress" class="deck-tape-fill"></div></div>
+
+            <div class="deck-meta">
+              <span id="listeners" class="listeners">sab sun rahe hain — 1 log</span>
+              <span id="sync-badge" class="sync-badge" title="clock offset vs server">sync: —</span>
+            </div>
+
+            <label class="deck-changer">
+              badlo cassette:
+              <select id="track-select"></select>
+            </label>
+          </div>
+        </div>
+
+        <ul id="event-log" class="event-log" aria-live="polite"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="conn-status" class="conn-status">connecting…</span>
+    </footer>
+  </body>
+</html>

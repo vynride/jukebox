@@ -1,0 +1,209 @@
+/**
+ * Sur Adda client — wiring between the synced socket, the Web Audio player,
+ * and the deck UI. No framework; the DOM is small enough to hold by hand.
+ */
+import { SyncedSocket, type StationStateMsg, type StationSummary } from "./net";
+import { Player } from "./player";
+
+// ── Service worker: hand-written, lives at public/sw.js, committed. ────────
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("/sw.js")
+    .catch((err) => console.warn("sw registration failed", err));
+}
+
+const socket = new SyncedSocket();
+const player = new Player();
+
+// ── DOM handles ────────────────────────────────────────────────────────────
+const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+const lobbyEl = $("lobby");
+const stationEl = $("station");
+const stationListEl = $("station-list");
+const createForm = $<HTMLFormElement>("create-form");
+const createName = $<HTMLInputElement>("create-name");
+const createVibe = $<HTMLSelectElement>("create-vibe");
+const createTrack = $<HTMLSelectElement>("create-track");
+const stationNameEl = $("station-name");
+const trackTitleEl = $("track-title");
+const positionEl = $("position");
+const durationEl = $("duration");
+const tapeProgressEl = $("tape-progress");
+const listenersEl = $("listeners");
+const syncBadgeEl = $("sync-badge");
+const trackSelect = $<HTMLSelectElement>("track-select");
+const eventLogEl = $("event-log");
+const connStatusEl = $("conn-status");
+const wallClockEl = $("wall-clock");
+
+let currentState: StationStateMsg | null = null;
+
+// ── Rendering ──────────────────────────────────────────────────────────────
+
+const VIBE_LABEL: Record<string, string> = {
+  warm: "din ka adda",
+  "warm-night": "raat ki gaadi",
+  moody: "andheri gali"
+};
+
+function renderStations(list: StationSummary[]): void {
+  stationListEl.replaceChildren(
+    ...list.map((s) => {
+      const li = document.createElement("li");
+      li.className = `station-card vibe-${s.vibe}`;
+      const label = s.listeners === 1 ? "1 log" : `${s.listeners} log`;
+      li.innerHTML = `
+        <div class="station-card-text">
+          <span class="station-card-name"></span>
+          <span class="station-card-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `sun rahe hain — ${label}` : "khaali hai"}</span>
+        </div>
+        <button class="btn btn-join" type="button">suno</button>`;
+      li.querySelector(".station-card-name")!.textContent = s.name;
+      li.querySelector("button")!.addEventListener("click", () => {
+        // The click is our user gesture: unlock the AudioContext here.
+        player.ensureContext();
+        socket.joinStation(s.name);
+      });
+      return li;
+    })
+  );
+}
+
+function fillTrackSelects(): void {
+  for (const select of [createTrack, trackSelect]) {
+    select.replaceChildren(
+      ...socket.catalog.map((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.title;
+        return opt;
+      })
+    );
+  }
+}
+
+function showLobby(): void {
+  currentState = null;
+  player.stop();
+  document.body.className = "skin-warm";
+  stationEl.hidden = true;
+  lobbyEl.hidden = false;
+}
+
+function showStation(state: StationStateMsg): void {
+  lobbyEl.hidden = true;
+  stationEl.hidden = false;
+  // Per-station theming: the station's vibe picks the visual skin.
+  document.body.className = `skin-${state.vibe}`;
+  stationNameEl.textContent = state.name;
+  const track = socket.catalog.find((t) => t.id === state.trackId);
+  trackTitleEl.textContent = track?.title ?? state.trackId;
+  trackSelect.value = state.trackId;
+  renderListeners(state.members);
+}
+
+function renderListeners(members: string[]): void {
+  const n = members.length;
+  listenersEl.textContent = n === 1 ? "akele sun rahe ho — 1 log" : `sab sun rahe hain — ${n} log`;
+}
+
+function logEvent(text: string, kind: "join" | "leave" | "info"): void {
+  const li = document.createElement("li");
+  li.className = `event event-${kind}`;
+  li.textContent = text;
+  eventLogEl.prepend(li);
+  while (eventLogEl.children.length > 6) eventLogEl.lastChild?.remove();
+}
+
+function fmtMs(ms: number, tenths = false): string {
+  const total = ms / 1000;
+  const m = Math.floor(total / 60);
+  const s = Math.floor(total % 60);
+  const base = `${m}:${String(s).padStart(2, "0")}`;
+  return tenths ? `${base}.${Math.floor((total % 1) * 10)}` : base;
+}
+
+// ── Socket events ──────────────────────────────────────────────────────────
+
+socket.on("hello", ({ stations }) => {
+  connStatusEl.textContent = `station chalu hai · aap ${socket.clientId} ho`;
+  fillTrackSelects();
+  renderStations(stations);
+});
+
+socket.on("stations", (stations) => renderStations(stations));
+
+socket.on("synced", ({ offsetMs, rttMs }) => {
+  syncBadgeEl.textContent = `sync: offset ${offsetMs >= 0 ? "+" : ""}${offsetMs.toFixed(0)}ms · rtt ${rttMs.toFixed(0)}ms`;
+});
+
+socket.on("station-state", (state) => {
+  currentState = state;
+  showStation(state);
+  const track = socket.catalog.find((t) => t.id === state.trackId);
+  if (!track) return;
+  // All scheduling happens inside the player, derived from the broadcast
+  // startedAtServerMs and the measured clock offset (socket.serverNow).
+  void player
+    .playStation(state, track.src, () => socket.serverNow())
+    .catch((err) => logEvent(`audio error: ${err.message}`, "info"));
+});
+
+socket.on("member-joined", ({ clientId, members }) => {
+  renderListeners(members);
+  if (currentState) currentState.members = members;
+  logEvent(`${clientId} aa gaya adda pe`, "join");
+});
+
+socket.on("member-left", ({ clientId, members }) => {
+  renderListeners(members);
+  if (currentState) currentState.members = members;
+  logEvent(`${clientId} nikal gaya`, "leave");
+});
+
+socket.on("error", ({ message }) => logEvent(message, "info"));
+
+socket.on("status", (text) => {
+  connStatusEl.textContent = text;
+});
+
+// ── UI events ──────────────────────────────────────────────────────────────
+
+createForm.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const name = createName.value.trim();
+  if (!name) return;
+  player.ensureContext(); // user gesture → unlock audio
+  socket.createStation(name, createVibe.value, createTrack.value);
+  createName.value = "";
+});
+
+$("leave-btn").addEventListener("click", () => {
+  socket.leaveStation();
+  showLobby();
+});
+
+trackSelect.addEventListener("change", () => socket.changeTrack(trackSelect.value));
+
+// ── Clocks & readouts ──────────────────────────────────────────────────────
+
+// The verification readout: the playhead position computed from the
+// corrected clock. Two synced tabs show the same number.
+setInterval(() => {
+  const pos = player.positionMs(() => socket.serverNow());
+  const dur = player.durationMs();
+  if (pos !== null && dur) {
+    positionEl.textContent = fmtMs(pos, true);
+    durationEl.textContent = fmtMs(dur);
+    tapeProgressEl.style.width = `${(pos / dur) * 100}%`;
+  }
+}, 100);
+
+// The trend's beloved local-time wall clock.
+setInterval(() => {
+  wallClockEl.textContent = new Date()
+    .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+    .toLowerCase();
+}, 1000);
+
+socket.connect();
