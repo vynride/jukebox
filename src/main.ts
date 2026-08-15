@@ -8,6 +8,7 @@ import { enhanceSelect } from "./dropdown";
 import { splitWordmark } from "./wordmark";
 import { Tick } from "./tick";
 import { slugify } from "../lib/station-slug";
+import { RANDOM_TRACK_ID } from "../lib/catalog";
 
 // ── Service worker: hand-written, lives at public/sw.js, committed. ────────
 if ("serviceWorker" in navigator) {
@@ -138,17 +139,23 @@ function renderStations(list: StationSummary[]): void {
   stationListEl.replaceChildren(...entries);
 }
 
+function trackOption(value: string, label: string): HTMLOptionElement {
+  const opt = document.createElement("option");
+  opt.value = value;
+  opt.textContent = label;
+  return opt;
+}
+
 function fillTrackSelects(): void {
-  for (const select of [createTrack, trackSelect]) {
-    select.replaceChildren(
-      ...socket.catalog.map((t) => {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.title;
-        return opt;
-      })
-    );
-  }
+  const options = () => socket.catalog.map((t) => trackOption(t.id, t.title));
+  // A new station starts somewhere random unless you deliberately pin a
+  // track, so "surprise me" leads the list and is what you get by default.
+  // The server treats any id it does not recognise as a roll, so this needs
+  // no special case at the other end.
+  createTrack.replaceChildren(trackOption(RANDOM_TRACK_ID, "surprise me"), ...options());
+  // The in-station changer names real tracks only: you are choosing what the
+  // room hears right now, which is not a moment for a dice roll.
+  trackSelect.replaceChildren(...options());
 }
 
 // ── Routes ─────────────────────────────────────────────────────────────────

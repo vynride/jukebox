@@ -15,6 +15,9 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 // The station key and the client's /s/<slug> URL come from the same function.
 import { slugify } from "../lib/station-slug";
+// Catalog rules (your music wins; stations start somewhere random) live in
+// lib/ so they are testable without a filesystem.
+import { preferCassettes, randomTrackId } from "../lib/catalog";
 
 const PORT = Number(process.env.PORT ?? 4600);
 const ROOT = resolve(import.meta.dirname, "..");
@@ -23,7 +26,8 @@ const AUDIO_DIR = join(ROOT, "public", "audio"); // committed royalty-free loops
 const MEDIA_DIR = join(ROOT, "media"); // gitignored "bring your own cassette" drop-in
 
 // ---------------------------------------------------------------------------
-// Track catalog: committed loops + anything the user dropped into media/.
+// Track catalog: whatever the user dropped into media/, else the committed
+// loops. The two never mix — see lib/catalog.ts for the rule.
 // ---------------------------------------------------------------------------
 
 interface Track {
@@ -60,13 +64,16 @@ function scanTracks(): Track[] {
       if (!AUDIO_EXTENSIONS.has(extname(file).toLowerCase())) continue;
       tracks.push({
         id: `cassette-${file.replace(extname(file), "")}`,
-        title: `📼 ${titleFromFilename(file)}`,
+        // No 📼 marker: it existed to tell a cassette apart from a committed
+        // loop, and once media/ is populated every row is a cassette.
+        title: titleFromFilename(file),
         src: `/media/${encodeURIComponent(file)}`,
         kind: "cassette"
       });
     }
   }
-  return tracks;
+  // One playable file in media/ and the committed loops step aside entirely.
+  return preferCassettes(tracks);
 }
 
 // ---------------------------------------------------------------------------
@@ -156,10 +163,13 @@ function broadcastLobby(): void {
 // ---------------------------------------------------------------------------
 
 function seedStations(tracks: Track[]): void {
-  const pick = (id: string) => tracks.find((t) => t.id === id)?.id ?? tracks[0]?.id ?? "";
-  createStation("Kota Express", "moody", pick("bombay-90s-groove")); // the coaching train, leaving at dusk
-  createStation("NH-44 Night Run", "warm-night", pick("highway-dhun")); // overnight bus back to the city
-  createStation("Hostel Room 204", "warm", pick("night-bus-riff")); // first night away, rain on the window
+  // Each seed rolls independently, so two stations may land on the same track
+  // when the catalog is small. They re-roll on every server start, because
+  // stations live in memory only.
+  const roll = () => randomTrackId(tracks);
+  createStation("Kota Express", "moody", roll()); // the coaching train, leaving at dusk
+  createStation("NH-44 Night Run", "warm-night", roll()); // overnight bus back to the city
+  createStation("Hostel Room 204", "warm", roll()); // first night away, rain on the window
 }
 
 // ---------------------------------------------------------------------------
@@ -245,8 +255,10 @@ wss.on("connection", (ws) => {
         const name = String(msg.name ?? "");
         const vibe: Vibe = ["warm", "warm-night", "moody"].includes(msg.vibe) ? msg.vibe : "warm";
         const catalog = scanTracks();
-        const trackId =
-          catalog.find((t) => t.id === msg.trackId)?.id ?? catalog[0]?.id ?? "";
+        // A pinned track wins. Anything the catalog does not recognise rolls
+        // instead — which is how RANDOM_TRACK_ID ("surprise me") is honoured,
+        // and equally how a stale id from an old tab stops being a dead end.
+        const trackId = catalog.find((t) => t.id === msg.trackId)?.id ?? randomTrackId(catalog);
         try {
           createStation(name, vibe, trackId);
         } catch (err) {

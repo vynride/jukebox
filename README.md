@@ -157,8 +157,21 @@ audio is in this repository or its history, ever.
 
 Your personal music goes in the gitignored `media/` directory: drop any
 `mp3/ogg/wav/m4a/flac` in there and the server auto-discovers it on the next
-refresh — it appears in every station's cassette changer, marked 📼. Your
-files never enter git; they're your cassettes, plugged into the shared deck.
+refresh. Your files never enter git; they're your cassettes, plugged into the
+shared deck.
+
+**Your music takes over.** The moment `media/` holds one playable file, the
+committed loops leave the catalog entirely — every station, every dropdown,
+your library only. Empty the directory and the loops come back, which is why a
+fresh clone always has something to play. The rule is one function,
+`preferCassettes()` in `lib/catalog.ts`.
+
+**Stations start somewhere random.** Each seeded station rolls its own track
+independently at boot, so two can land on the same one when the catalog is
+small, and all three re-roll on every restart. In the create form, *surprise
+me* leads the track picker and is the default — pin a track there only when
+you want that exact one. The server treats any track id it does not recognise
+as a roll, so the sentinel needs no special case.
 
 ## Verifying the sync yourself
 
