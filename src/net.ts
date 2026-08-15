@@ -47,6 +47,17 @@ type Events = {
 
 const PING_COUNT = 7;
 
+/**
+ * How often to re-measure the clock offset on a live connection.
+ *
+ * Two jobs. Proxies close idle WebSockets — Cloudflare drops one after about
+ * 100 seconds of silence — and this app is otherwise mute between joins, so
+ * without traffic every listener would be dropped and reconnect on a loop.
+ * It also keeps the offset honest: one measurement taken at connect slowly
+ * goes stale as the two clocks drift apart.
+ */
+const KEEPALIVE_MS = 45_000;
+
 export class SyncedSocket {
   clientId = "?";
   catalog: Track[] = [];
@@ -67,6 +78,15 @@ export class SyncedSocket {
   private syncedThisConnection = false;
   private samples: OffsetSample[] = [];
   private pingT0 = 0;
+  private keepaliveTimer: ReturnType<typeof setInterval> | null = null;
+  /**
+   * True when the current sampling round is a periodic refresh rather than
+   * this connection's first sync. A refresh updates the offset and stops
+   * there — it must NOT re-run the post-sync actions (flushing a pending
+   * create, rejoining the station), or a listener would re-join their own
+   * station every 45 seconds.
+   */
+  private refreshOnly = false;
   private closedByUs = false;
   private listeners = new Map<keyof Events, Set<(payload: never) => void>>();
 
@@ -92,14 +112,20 @@ export class SyncedSocket {
     this.ws.addEventListener("open", () => {
       this.attempt = 0;
       this.syncedThisConnection = false;
+      // A refresh interrupted by the drop must not leave this set, or this
+      // connection's first sync would be mistaken for a refresh and skip the
+      // rejoin — the listener would come back silent, outside their station.
+      this.refreshOnly = false;
       // Step 1 of every connection: measure the clock offset BEFORE any
       // playback decisions. Reconnects re-run this too.
       this.beginOffsetSampling();
+      this.startKeepalive();
     });
 
     this.ws.addEventListener("message", (ev) => this.handleMessage(String(ev.data)));
 
     this.ws.addEventListener("close", () => {
+      this.stopKeepalive();
       if (this.closedByUs) return;
       // Exponential backoff with jitter: 0.5s, 1s, 2s, 4s, capped at 8s.
       const delay = Math.min(500 * 2 ** this.attempt, 8000) + Math.random() * 250;
@@ -111,7 +137,33 @@ export class SyncedSocket {
 
   close(): void {
     this.closedByUs = true;
+    this.stopKeepalive();
     this.ws?.close();
+  }
+
+  /**
+   * Keep the socket from going idle, and the offset from going stale.
+   *
+   * A refresh is a whole sampling round rather than a lone ping, so it reuses
+   * the same estimator the initial sync uses instead of introducing a second,
+   * weaker path. Seven small JSON messages every 45 seconds is nothing.
+   */
+  private startKeepalive(): void {
+    this.stopKeepalive();
+    this.keepaliveTimer = setInterval(() => {
+      if (this.ws?.readyState !== WebSocket.OPEN) return;
+      // Never interrupt a round already in flight.
+      if (!this.syncedThisConnection) return;
+      this.refreshOnly = true;
+      this.beginOffsetSampling();
+    }, KEEPALIVE_MS);
+  }
+
+  private stopKeepalive(): void {
+    if (this.keepaliveTimer !== null) {
+      clearInterval(this.keepaliveTimer);
+      this.keepaliveTimer = null;
+    }
   }
 
   send(msg: object): void {
@@ -184,6 +236,14 @@ export class SyncedSocket {
     this.bestRttMs = Math.min(...this.samples.map((s) => s.rttMs));
     this.syncedThisConnection = true;
     this.emit("synced", { offsetMs: this.offsetMs, rttMs: this.bestRttMs });
+
+    // A periodic refresh ends here: the offset is updated and the socket has
+    // just carried traffic, which is the whole point. Rejoining or flushing a
+    // create belongs to a connection's FIRST sync only.
+    if (this.refreshOnly) {
+      this.refreshOnly = false;
+      return;
+    }
 
     // Flush a create that arrived while we were still sampling.
     if (this.pendingCreate) {
