@@ -313,8 +313,8 @@ const MIME: Record<string, string> = {
   ".flac": "audio/flac"
 };
 
-/** The one client-side route the shell is served for: /s/<slug>. */
-const STATION_ROUTE = /^\/s\/[^/]+\/?$/;
+/** The client-side routes the shell is served for: /s/<slug> and /new. */
+const CLIENT_ROUTES = /^\/(?:s\/[^/]+|new)\/?$/;
 
 function serveFile(res: ServerResponse, filePath: string): void {
   const stat = statSync(filePath);
@@ -346,10 +346,10 @@ function handleRequest(req: IncomingMessage, res: ServerResponse): void {
         serveFile(res, filePath);
         return;
       }
-      // SPA fallback, deliberately narrow: /s/<slug> is a client route, not a
-      // file on disk, so a cold GET of a station link gets the app shell and
-      // the client tunes in from the path. Nothing else falls back to HTML.
-      if (STATION_ROUTE.test(safePath)) {
+      // SPA fallback, deliberately narrow: /s/<slug> and /new are client
+      // routes, not files on disk, so a cold GET of either gets the app shell
+      // and the client renders it in place. Nothing else falls back to HTML.
+      if (CLIENT_ROUTES.test(safePath)) {
         const shell = join(DIST_DIR, "index.html");
         if (existsSync(shell)) {
           serveFile(res, shell);

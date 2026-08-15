@@ -31,6 +31,15 @@
           <p class="tagline">the sounds you left behind, heard together</p>
         </div>
 
+        <div class="marquee-face marquee-create" id="face-create" hidden>
+          <p class="now-label">a station of your own</p>
+          <h2 class="create-title">Start a station</h2>
+          <p class="create-blurb">
+            Name it after wherever you are listening from. Anyone you send the link to hears the
+            same track at the same instant. If the name already exists, you'll join it.
+          </p>
+        </div>
+
         <div class="marquee-face marquee-station" id="face-station" hidden>
           <p class="now-label">now playing at</p>
           <p id="station-name" class="station-name"></p>
@@ -52,25 +61,26 @@
         </div>
       </div>
 
-      <!-- ── Lobby: station list + create form. They collapse away on join
-           instead of the page being replaced. ── -->
+      <!-- ── Lobby: the lineup. Its last row is the way to /new. Collapses
+           away on join instead of the page being replaced. ── -->
       <section id="lobby" class="lobby">
-        <!-- ONE overlay, split by a hairline: the two columns are grid cells,
-             so they are equal height by construction, never hand-tuned. -->
         <div class="lobby-panel overlay">
           <div class="lobby-col">
             <p class="rulehead">stations playing now</p>
             <ul id="station-list" class="lineup"></ul>
           </div>
+        </div>
+      </section>
 
-          <form id="create-form" class="lobby-col" autocomplete="off">
-            <p class="rulehead">create a station</p>
-            <p class="form-help">Name it anything. If it already exists, you'll join it.</p>
-            <div class="form-fields">
-              <label class="field">
-                <span class="field-label">station name</span>
-                <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
-              </label>
+      <!-- ── /new: the create form, with room to breathe on its own art ── -->
+      <section id="create" class="create" hidden>
+        <form id="create-form" class="create-panel overlay" autocomplete="off">
+          <div class="form-fields">
+            <label class="field">
+              <span class="field-label">station name</span>
+              <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
+            </label>
+            <div class="field-row">
               <label class="field">
                 <span class="field-label">vibe</span>
                 <select id="create-vibe" title="vibe">
@@ -83,10 +93,13 @@
                 <span class="field-label">first track</span>
                 <select id="create-track" title="track"></select>
               </label>
-              <button type="submit" class="go">create &amp; join</button>
             </div>
-          </form>
-        </div>
+            <div class="create-actions">
+              <button type="submit" class="go">create &amp; join</button>
+              <button id="create-back" class="leave-link" type="button">back to all stations</button>
+            </div>
+          </div>
+        </form>
       </section>
     </main>
 

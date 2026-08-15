@@ -100,13 +100,23 @@ body.skin-moody {
   --accent-ink: #1a1204;
 }
 
+/* /new gets its own scene. Until create-station.jpg lands, --station-art
+   simply fails to paint and the platform below it carries the view. */
+body.skin-create {
+  --station-art: url("/img/create-station.jpg");
+  --art: url("/img/platform-night.jpg");
+  --accent: #f2c230;
+  --accent-ink: #1a1404;
+}
+
 /* where type sits in each painting: the platform's open sky is centre-right,
    the rain window's calm is the dark carriage wall on the right, the bus and
    the dusk window are quiet down their left side. On the platform the crop is
    pulled right as well, so the traveller stands clear to the left of the type
    at every desktop width. */
 @media (min-width: 900px) {
-  body.skin-lobby {
+  body.skin-lobby,
+  body.skin-create {
     --face-inset: 47%;
     --art-pos: 80% center;
   }
@@ -116,7 +126,8 @@ body.skin-moody {
 }
 
 @media (min-width: 1280px) {
-  body.skin-lobby { --face-inset: 58%; }
+  body.skin-lobby,
+  body.skin-create { --face-inset: 58%; }
 }
 
 /* ── base ──────────────────────────────────────────────────────────────── */
@@ -150,9 +161,10 @@ body::before {
   z-index: -1;
   background-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 70%, rgba(6, 8, 16, 0.5) 100%),
+    var(--station-art, none),
     var(--art);
-  background-size: auto, cover;
-  background-position: center, var(--art-pos);
+  background-size: auto, cover, cover;
+  background-position: center, var(--art-pos), var(--art-pos);
 }
 
 /* the outgoing illustration, held on top and faded out so a join reads as
@@ -163,10 +175,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  background-image: var(--art-prev, none);
+  /* the outgoing backdrop is copied here wholesale by setSkin() */
   background-size: cover;
-  background-position: var(--art-pos-prev, center);
-  transition: opacity 0.75s ease;
+  background-position: center;
+  transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* film grain, faint — the print texture that welds type into paint */
@@ -232,12 +244,32 @@ body::before {
   }
 }
 
+/* Motion is decoration here: every animation below is a fade or a short
+   settle, and all of it is switched off for anyone who asks. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee-face {
+  .marquee-face,
+  .lineup-entry,
+  .create-panel,
+  .event,
+  .listeners.pulse {
     animation: none;
   }
-  #art-prev {
+
+  #art-prev,
+  .lineup-name,
+  .lineup-title,
+  .lineup-meta,
+  .tape-fill,
+  .go,
+  .form-fields input,
+  .form-fields select,
+  .changer select {
     transition: none;
+  }
+
+  .lineup-name:hover,
+  .lineup-name:focus-visible {
+    transform: none;
   }
 }
 
@@ -333,10 +365,13 @@ body::before {
   margin-top: 1rem;
 }
 
+/* the playhead settles into each new reading instead of stepping to it; the
+   transition is 120ms of paint and touches nothing in the audio path */
 .tape-fill {
   height: 100%;
   width: 0;
   background: var(--accent);
+  transition: width 0.12s linear;
 }
 
 .ticker {
@@ -368,6 +403,29 @@ body::before {
   margin-right: 0.5rem;
 }
 
+/* someone arrived or left: one quiet swell, no jumping */
+.listeners.pulse {
+  animation: listeners-pulse 1.1s ease-out;
+}
+
+@keyframes listeners-pulse {
+  30% {
+    color: var(--accent);
+    text-shadow: 0 0 14px rgba(242, 194, 48, 0.45);
+  }
+}
+
+.event {
+  animation: note-in 0.5s ease both;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3rem);
+  }
+}
+
 .station-actions {
   display: flex;
   align-items: center;
@@ -390,18 +448,28 @@ body::before {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   color: var(--paper);
-  background: transparent;
+  background-color: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
   padding: 0.6rem 0.1rem;
   min-height: 44px;
   border-radius: 0;
   max-width: 12rem;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
-.changer select option {
-  background: #10152a;
-  color: var(--paper);
+.changer select:focus,
+.changer select:focus-visible {
+  outline: none;
+  border-bottom-color: var(--accent);
+  background-color: rgba(245, 236, 216, 0.05);
+}
+
+/* phones: 16px so iOS never zooms the page on focus */
+@media (max-width: 560px) {
+  .changer select {
+    font-size: 1rem;
+  }
 }
 
 .leave-link {
@@ -442,7 +510,8 @@ body::before {
   overflow: hidden;
 }
 
-body.in-station .lobby {
+body.in-station .lobby,
+body.in-create .lobby {
   grid-template-rows: 0fr;
   margin-top: 0;
   opacity: 0;
@@ -457,7 +526,8 @@ body.in-station .lobby {
 
 @media (prefers-reduced-motion: reduce) {
   .lobby,
-  body.in-station .lobby {
+  body.in-station .lobby,
+  body.in-create .lobby {
     transition: none;
   }
 }
@@ -468,15 +538,14 @@ body.in-station .lobby {
   backdrop-filter: blur(var(--overlay-blur));
 }
 
-/* One panel, two grid cells, one hairline between them. Equal heights and a
-   shared header baseline come from the grid, not from tuned numbers, and the
-   panel sits on the same left axis as the name above it. */
+/* One panel on the same left axis as the name above it. Creating a station
+   is not a second box here — it is the last line of this list, and it opens
+   its own view at /new. */
 .lobby-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
   margin-left: var(--face-inset);
-  max-width: min(46rem, calc(100% - var(--face-inset)));
+  max-width: min(34rem, calc(100% - var(--face-inset)));
 }
 
 .lobby-col {
@@ -486,19 +555,9 @@ body.in-station .lobby {
   min-width: 0;
 }
 
-.lobby-col + .lobby-col {
-  border-left: 1px solid var(--rule);
-}
-
 @media (max-width: 760px) {
   .lobby-panel {
-    grid-template-columns: minmax(0, 1fr);
     max-width: 100%;
-  }
-
-  .lobby-col + .lobby-col {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
   }
 }
 
@@ -558,15 +617,77 @@ body.in-station .lobby {
   overflow-wrap: anywhere;
 }
 
-/* hover/focus = marker swipe under the name */
+/* hover/focus = a marker swipe that lands UNDER the words, never across
+   them: the band sits on the descender line and wipes in from the left */
+.lineup-title {
+  background-image: linear-gradient(100deg, transparent 1.5%, var(--accent) 1.5% 98.5%, transparent 98.5%);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 0.22em;
+  padding-bottom: 0.14em;
+  transition: background-size 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
 .lineup-name:hover .lineup-title,
 .lineup-name:focus-visible .lineup-title {
-  background: linear-gradient(100deg, transparent 1.5%, var(--accent) 1.5% 98.5%, transparent 98.5%)
-    0 68% / 100% 0.34em no-repeat;
+  background-size: 100% 0.22em;
+}
+
+.lineup-name {
+  transition: color 0.28s ease, transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.lineup-name:hover,
+.lineup-name:focus-visible {
+  transform: translateX(0.18rem);
 }
 
 .lineup-name:focus-visible {
   outline: none;
+}
+
+.lineup-entry:hover .lineup-meta,
+.lineup-entry:focus-within .lineup-meta {
+  color: var(--paper);
+}
+
+.lineup-meta {
+  transition: color 0.28s ease;
+}
+
+/* the list arrives one line at a time, like a chart being pinned up */
+.lineup-entry {
+  animation: line-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+/* the last row: same list, same type, clearly the one that makes a station */
+.lineup-entry-create {
+  border-bottom: 0;
+  border-top: 1px dashed var(--rule);
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+}
+
+.lineup-entry-create .lineup-name {
+  color: var(--accent);
+  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.lineup-plus {
+  font-family: var(--font-mono);
+  font-size: 1.1em;
+  line-height: 1;
 }
 
 .lineup-count {
@@ -593,7 +714,70 @@ body.in-station .lobby {
   }
 }
 
-/* ── create form: printed-form fields inside its overlay ───────────────── */
+/* ── /new: the create view, its own scene and room to breathe ──────────── */
+
+.create-title {
+  font-family: var(--font-board);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  color: var(--paper);
+  margin-top: 0.3rem;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.55);
+}
+
+.create-blurb {
+  margin-top: 0.9rem;
+  max-width: 32rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--paper-soft);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+.create {
+  margin-top: clamp(1.5rem, 5vh, 2.75rem);
+}
+
+.create[hidden] {
+  display: none;
+}
+
+.create-panel {
+  padding: 1.35rem 1.4rem 1.5rem;
+  margin-left: var(--face-inset);
+  max-width: min(38rem, calc(100% - var(--face-inset)));
+  animation: rise-in 0.5s ease both;
+  animation-delay: 0.08s;
+}
+
+/* two fields side by side once there is room; stacked on a phone */
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.create-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.create-actions .leave-link {
+  margin-left: auto;
+}
 
 .form-help {
   font-family: var(--font-mono);
@@ -632,11 +816,7 @@ body.in-station .lobby {
   min-height: 44px;
   width: 100%;
   border-radius: 0;
-}
-
-.form-fields select option {
-  background: #10152a;
-  color: var(--paper);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .form-fields input::placeholder {
@@ -644,9 +824,40 @@ body.in-station .lobby {
 }
 
 .form-fields input:focus,
-.form-fields select:focus {
+.form-fields select:focus,
+.form-fields input:focus-visible,
+.form-fields select:focus-visible {
   outline: none;
   border-bottom-color: var(--accent);
+  background-color: rgba(245, 236, 216, 0.05);
+}
+
+/* ── selects: a ruled line on a printed form, not an OS box ────────────── */
+
+.form-fields select,
+.changer select {
+  appearance: none;
+  -webkit-appearance: none;
+  /* the caret, drawn in ticket-cream so it belongs to the type */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23f5ecd8' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.15rem center;
+  background-size: 0.65rem auto;
+  padding-right: 1.5rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.form-fields select:hover,
+.changer select:hover {
+  border-bottom-color: var(--paper-soft);
+}
+
+/* the open list keeps the night-blue paper */
+.form-fields select option,
+.changer select option {
+  background: #10152a;
+  color: var(--paper);
 }
 
 /* the one loud element in the lobby: a stamped block in IR blue */
@@ -664,10 +875,27 @@ body.in-station .lobby {
   min-height: 44px;
   cursor: pointer;
   transform: rotate(-1.2deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  transition: background-color 0.3s ease, transform 0.18s ease, box-shadow 0.3s ease;
 }
 
-.go:hover {
+.go:hover,
+.go:focus-visible {
   background: var(--rust);
+  transform: rotate(-1.2deg) translateY(-1px);
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.38);
+}
+
+/* pressed: the stamp goes down onto the paper */
+.go:active {
+  transform: rotate(-1.2deg) translateY(1px) scale(0.985);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+  transition-duration: 0.06s;
+}
+
+.go:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 @media (max-width: 560px) {

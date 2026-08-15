@@ -20,7 +20,9 @@ const player = new Player();
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const artPrevEl = $("art-prev");
 const faceLobbyEl = $("face-lobby");
+const faceCreateEl = $("face-create");
 const faceStationEl = $("face-station");
+const createEl = $("create");
 const stationListEl = $("station-list");
 const createForm = $<HTMLFormElement>("create-form");
 const createName = $<HTMLInputElement>("create-name");
@@ -65,24 +67,42 @@ const VIBE_LABEL: Record<string, string> = {
 function renderStations(list: StationSummary[]): void {
   // Festival-lineup wall: each station is a big type line set straight on
   // the backdrop; the NAME is the click target (no separate join button).
-  stationListEl.replaceChildren(
-    ...list.map((s) => {
-      const li = document.createElement("li");
-      li.className = `lineup-entry vibe-${s.vibe}`;
-      li.innerHTML = `
+  const entries = list.map((s, i) => {
+    const li = document.createElement("li");
+    li.className = `lineup-entry vibe-${s.vibe}`;
+    li.style.setProperty("--i", String(i)); // stagger the entrance
+    li.innerHTML = `
         <button class="lineup-name" type="button">
           <span class="lineup-title"></span>${s.listeners > 0 ? `<sup class="lineup-count">${s.listeners}</sup>` : ""}
         </button>
         <span class="lineup-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `${s.listeners} listening` : "empty"}</span>`;
-      li.querySelector(".lineup-title")!.textContent = s.name;
-      li.querySelector("button")!.addEventListener("click", () => {
-        console.log(`[ui] join click: ${s.name}`);
-        unlockAudio(); // the click is our user gesture: unlock the AudioContext
-        socket.joinStation(s.name);
-      });
-      return li;
-    })
-  );
+    li.querySelector(".lineup-title")!.textContent = s.name;
+    li.querySelector("button")!.addEventListener("click", () => {
+      console.log(`[ui] join click: ${s.name}`);
+      unlockAudio(); // the click is our user gesture: unlock the AudioContext
+      socket.joinStation(s.name);
+    });
+    return li;
+  });
+
+  // The last row of the same list, in the same type, marked as the one that
+  // makes rather than joins: it opens /new.
+  const create = document.createElement("li");
+  create.className = "lineup-entry lineup-entry-create";
+  create.style.setProperty("--i", String(list.length));
+  create.innerHTML = `
+      <button class="lineup-name" type="button">
+        <span class="lineup-plus" aria-hidden="true">+</span><span class="lineup-title">create your own station</span>
+      </button>
+      <span class="lineup-meta">name it after wherever you are</span>`;
+  create.querySelector("button")!.addEventListener("click", () => {
+    unlockAudio(); // same user gesture, so audio is ready when the station starts
+    showCreate();
+    createName.focus();
+  });
+  entries.push(create);
+
+  stationListEl.replaceChildren(...entries);
 }
 
 function fillTrackSelects(): void {
@@ -104,6 +124,7 @@ function fillTrackSelects(): void {
 // throughout — every route change is a pushState against the same view.
 
 const STATION_ROUTE = /^\/s\/([^/]+)\/?$/;
+const CREATE_ROUTE = "/new";
 
 /** The address-bar path for a station, e.g. "Hostel Room 204" → /s/hostel-room-204 */
 function stationPath(name: string): string {
@@ -113,6 +134,24 @@ function stationPath(name: string): string {
 /** The station slug in the address bar right now, or null in the lobby. */
 function routeSlug(): string | null {
   return location.pathname.match(STATION_ROUTE)?.[1] ?? null;
+}
+
+/**
+ * One illustration per station, keyed by the same slug the URL uses. A file
+ * that has not landed yet simply doesn't paint: the vibe's illustration sits
+ * underneath it as the fallback layer, so a missing image is never a hole.
+ */
+const STATION_ART: Record<string, string> = {
+  "platform-1-chai": "chai-tapri.jpg",
+  "shillong-bedroom-tapes": "hill-bedroom.jpg",
+  "deluxe-hair-art": "barber-shop.jpg",
+  "nh-44-truck-cab": "truck-cab.jpg"
+};
+
+function setStationArt(name: string | null): void {
+  const file = name ? STATION_ART[slugify(name)] : undefined;
+  if (file) document.body.style.setProperty("--station-art", `url("/img/${file}")`);
+  else document.body.style.removeProperty("--station-art");
 }
 
 /** Move to a path without navigating; repeat calls for the same path are no-ops. */
@@ -135,21 +174,38 @@ if (legacyHash) {
  * transition: the outgoing illustration is painted on top of the new one and
  * faded away, and the body class drives the lobby/station layout in place.
  */
-function setSkin(next: string): void {
+function setSkin(next: string, stationName: string | null = null): void {
   const body = document.body;
-  if (body.className === next) return;
-  const style = getComputedStyle(body);
-  const outgoing = style.getPropertyValue("--art").trim();
-  const outgoingPos = style.getPropertyValue("--art-pos").trim() || "center";
+  if (body.className === next) {
+    setStationArt(stationName);
+    return;
+  }
+  // Copy the whole composited backdrop (per-station layer included) onto the
+  // fade layer, then swap skins and let it fade out over the new scene.
+  const outgoing = getComputedStyle(body, "::before");
+  const image = outgoing.backgroundImage;
+  const size = outgoing.backgroundSize;
+  const position = outgoing.backgroundPosition;
+  // class and per-station layer change together, so nothing flashes between
   body.className = next;
-  if (!outgoing) return;
-  artPrevEl.style.setProperty("--art-prev", outgoing);
-  artPrevEl.style.setProperty("--art-pos-prev", outgoingPos);
+  setStationArt(stationName);
+  if (!image || image === "none") return;
+  artPrevEl.style.backgroundImage = image;
+  artPrevEl.style.backgroundSize = size;
+  artPrevEl.style.backgroundPosition = position;
   artPrevEl.style.transition = "none";
   artPrevEl.style.opacity = "1";
   void artPrevEl.offsetWidth; // land the reset before the fade starts
   artPrevEl.style.transition = "";
   artPrevEl.style.opacity = "0";
+}
+
+/** Show exactly one of the three faces; the others leave the flow entirely. */
+function showFace(face: "lobby" | "create" | "station"): void {
+  faceLobbyEl.hidden = face !== "lobby";
+  faceCreateEl.hidden = face !== "create";
+  faceStationEl.hidden = face !== "station";
+  createEl.hidden = face !== "create";
 }
 
 function showLobby(): void {
@@ -158,21 +214,29 @@ function showLobby(): void {
   route("/");
   setSkin("skin-lobby");
   // Same view, other face: the station identity gives the wordmark back.
-  faceStationEl.hidden = true;
-  faceLobbyEl.hidden = false;
+  showFace("lobby");
   positionEl.textContent = "0:00.0";
   durationEl.textContent = "0:00";
   tapeProgressEl.style.width = "0";
 }
 
+/** /new — the create form on its own art, still the same single document. */
+function showCreate(): void {
+  currentState = null;
+  player.stop();
+  route(CREATE_ROUTE);
+  setSkin("skin-create in-create");
+  showFace("create");
+}
+
 function showStation(state: StationStateMsg): void {
   // The hero becomes the station and the lobby recedes; the URL changes but
   // the document never does. Send /s/<slug> to a friend and they land here.
-  faceLobbyEl.hidden = true;
-  faceStationEl.hidden = false;
+  showFace("station");
   route(stationPath(state.name));
-  // Per-station theming: the station's vibe picks the visual skin.
-  setSkin(`skin-${state.vibe} in-station`);
+  // Per-station theming: the station's own illustration if it has one, its
+  // vibe's skin underneath either way.
+  setSkin(`skin-${state.vibe} in-station`, state.name);
   stationNameEl.textContent = state.name;
   const track = socket.catalog.find((t) => t.id === state.trackId);
   trackTitleEl.textContent = track?.title ?? state.trackId;
@@ -252,6 +316,16 @@ socket.on("member-left", ({ clientId, members }) => {
   logEvent(`${clientId} left`, "leave");
 });
 
+// Someone arriving or leaving gives the count one quiet pulse, so a change in
+// the room is felt without anything jumping.
+function pulseListeners(): void {
+  listenersEl.classList.remove("pulse");
+  void listenersEl.offsetWidth;
+  listenersEl.classList.add("pulse");
+}
+socket.on("member-joined", pulseListeners);
+socket.on("member-left", pulseListeners);
+
 socket.on("error", ({ message }) => {
   logEvent(message, "info");
   // A link to a station nobody has created (yet): don't dead-end on an error.
@@ -289,13 +363,19 @@ function leaveToLobby(): void {
 }
 
 $("leave-btn").addEventListener("click", leaveToLobby);
+$("create-back").addEventListener("click", showLobby);
 
 // Back and forward walk the same single view: no reload, and stepping back out
 // of a station really leaves it — membership released, playback stopped.
 window.addEventListener("popstate", () => {
   const slug = routeSlug();
   if (!slug) {
-    if (currentState || socket.desiredStation) leaveToLobby();
+    if (currentState || socket.desiredStation) {
+      leaveToLobby();
+    }
+    // "/" and "/new" are both lobby-side: show whichever the history entry is.
+    if (location.pathname === CREATE_ROUTE) showCreate();
+    else showLobby();
     return;
   }
   // Forward into a station (or across to another one): the normal join path.
@@ -330,5 +410,9 @@ setInterval(() => {
 // Browsers only let audio start after a user gesture; any tap anywhere
 // counts, so a shared-link visitor just taps once and is in sync.
 document.addEventListener("pointerdown", unlockAudio);
+
+// Cold load straight onto /new renders the create view in place, same as
+// /s/<slug> renders the joined one.
+if (location.pathname === CREATE_ROUTE) showCreate();
 
 socket.connect();

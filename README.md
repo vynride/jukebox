@@ -126,8 +126,14 @@ without a reload, and stepping back out of a station really leaves it. A cold
 load of `/s/<slug>` is served the app shell (by the server, or by the service
 worker when you are offline) and tunes in through the same post-sync join path.
 
+Making one is its own room: the last line of the lineup, *create your own
+station*, opens `/new`, a view with its own illustration and the form given
+space to breathe. Back returns you to the lobby, same document throughout.
+
 Each station carries a `vibe` that picks its visual skin — "one station, any
-vibe", literally. The skins are the journey itself: the window seat with
+vibe", literally. Seeded stations can also carry an illustration of their very
+own, keyed by the same slug as their URL; a station whose painting has not
+been drawn yet quietly falls back to its vibe's scene. The skins are the journey itself: the window seat with
 sodium streetlights through rain, the night bus with one strip light left on,
 the train window at dusk as your town slides away. Every screen, lobby
 included, wears its own hand-generated illustration (no two are alike),

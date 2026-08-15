@@ -18,6 +18,22 @@ painting, so the lobby and each station are visually distinct.
 | `bus-night.jpg` | sleeper bus at night: blue LED strip, curtains, a truck's tail-lights ahead | skin **warm-night** | `ea3697052ce316aa554c06e0a226e79a` |
 | `dusk-window.jpg` | window seat at dusk: family on the platform, temple spire, orange sky | skin **moody** | `89e88fc9d796bb132f4d2fce109b012c` |
 
+## Wired, waiting on the art
+
+These filenames are already mapped, one per screen, in `src/main.ts`
+(`STATION_ART`) and `src/style.css`. None of them is in the tree yet: until a
+file lands the layer simply does not paint and the screen falls back to its
+vibe illustration, so a missing image is never a broken frame. Add the md5 to
+the table above as each one is committed.
+
+| file | screen it belongs to |
+|---|---|
+| `create-station.jpg` | the `/new` create view |
+| `chai-tapri.jpg` | Platform 1 Chai (seed returns with the art) |
+| `hill-bedroom.jpg` | Shillong Bedroom Tapes (seed returns with the art) |
+| `barber-shop.jpg` | Deluxe Hair Art (seed returns with the art) |
+| `truck-cab.jpg` | an NH-44 truck cab station (optional) |
+
 Everything else visual is code: the film-grain overlay is an inline SVG
 turbulence filter (see `src/style.css`); the audio is self-synthesized (see
 `public/audio/LICENSE.md`).
