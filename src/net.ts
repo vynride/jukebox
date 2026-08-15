@@ -58,6 +58,9 @@ export class SyncedSocket {
   /** The station we want to be in — survives reconnects. */
   desiredStation: string | null = null;
 
+  /** A create requested before offset sampling finished; sent post-sync. */
+  private pendingCreate: { name: string; vibe: string; trackId: string } | null = null;
+
   private ws: WebSocket | null = null;
   private attempt = 0;
   /** True once offset sampling has finished for the current connection. */
@@ -117,7 +120,13 @@ export class SyncedSocket {
 
   createStation(name: string, vibe: string, trackId: string): void {
     this.desiredStation = name;
-    this.send({ type: "create-station", name, vibe, trackId });
+    // Same pre-sync rule as joinStation: never talk stations until the
+    // clock offset is measured, so the reply is always schedulable.
+    if (this.syncedThisConnection) {
+      this.send({ type: "create-station", name, vibe, trackId });
+    } else {
+      this.pendingCreate = { name, vibe, trackId };
+    }
   }
 
   joinStation(name: string): void {
@@ -164,6 +173,12 @@ export class SyncedSocket {
     this.syncedThisConnection = true;
     this.emit("synced", { offsetMs: this.offsetMs, rttMs: this.bestRttMs });
 
+    // Flush a create that arrived while we were still sampling.
+    if (this.pendingCreate) {
+      this.send({ type: "create-station", ...this.pendingCreate });
+      this.pendingCreate = null;
+      return;
+    }
     // If we were in a station before this (re)connection, rejoin it now.
     // The server answers with fresh station-state carrying the ORIGINAL
     // startedAtServerMs, so the player reschedules at the station's current
