@@ -6,14 +6,24 @@
  * with wildly different wall clocks land on the same sample this way.
  */
 import { elapsedAt, loopPosition } from "../lib/sync/clock";
+import { TrackCache } from "./track-cache";
 import type { StationStateMsg } from "./net";
 
 /** Small scheduling lead so `source.start()` always targets the future. */
 const LEAD_S = 0.25;
 
+/**
+ * How many decoded tracks to keep. Decoded audio is float32 PCM, so a
+ * four-minute stereo track is roughly 92 MB — three is a couple of hundred
+ * megabytes at worst, and still spares a re-decode when someone hops back to
+ * the station they just left.
+ */
+const DECODED_TRACK_LIMIT = 3;
+
 export class Player {
   private ctx: AudioContext | null = null;
-  private buffers = new Map<string, AudioBuffer>();
+  /** Decoded audio, capped — see DECODED_TRACK_LIMIT. */
+  private buffers = new TrackCache<AudioBuffer>(DECODED_TRACK_LIMIT);
   private source: AudioBufferSourceNode | null = null;
   private gain: GainNode | null = null;
 
@@ -70,6 +80,10 @@ export class Player {
     // A newer station-state may have arrived while we were decoding — if so,
     // that call owns the deck now and this one must not touch it.
     if (generation !== this.generation) return;
+    // Whatever is on the deck outlives eviction: dropping it would not free
+    // the memory (the source node still holds it) and would only cost a
+    // re-decode if anyone came back to this station.
+    this.buffers.protect(src);
     const durationMs = buffer.duration * 1000;
 
     this.stop();
