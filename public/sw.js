@@ -83,23 +83,35 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // ── APP SHELL: stale-while-revalidate. ──────────────────────────────────
-  // Serve what we have immediately, refresh the cache in the background so
-  // the next load picks up new builds.
+  // ── APP SHELL ───────────────────────────────────────────────────────────
+  // Navigations (the HTML) go network-first so a fresh build is picked up
+  // immediately, falling back to the cached shell when offline. Hashed
+  // assets under /assets/ are immutable, so those are cache-first.
   const url = new URL(request.url);
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(SHELL_CACHE);
+  if (url.origin !== self.location.origin) return;
+
+  const isImmutableAsset = url.pathname.startsWith("/assets/") || url.pathname.startsWith("/fonts/");
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      if (isImmutableAsset) {
         const cached = await cache.match(request);
-        const refresh = fetch(request)
-          .then((response) => {
-            if (response.ok) cache.put(request, response.clone());
-            return response;
-          })
-          .catch(() => cached); // offline: whatever we cached is the answer
-        return cached ?? refresh;
-      })()
-    );
-  }
+        if (cached) return cached;
+      }
+      try {
+        const response = await fetch(request);
+        if (response.ok) cache.put(request, response.clone());
+        return response;
+      } catch {
+        // Offline: serve whatever we have — for navigations that's the shell.
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") {
+          const shell = await cache.match("/");
+          if (shell) return shell;
+        }
+        throw new Error("offline and not cached");
+      }
+    })()
+  );
 });

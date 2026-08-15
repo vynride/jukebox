@@ -60,6 +60,8 @@ export class SyncedSocket {
 
   private ws: WebSocket | null = null;
   private attempt = 0;
+  /** True once offset sampling has finished for the current connection. */
+  private syncedThisConnection = false;
   private samples: OffsetSample[] = [];
   private pingT0 = 0;
   private closedByUs = false;
@@ -86,6 +88,7 @@ export class SyncedSocket {
 
     this.ws.addEventListener("open", () => {
       this.attempt = 0;
+      this.syncedThisConnection = false;
       // Step 1 of every connection: measure the clock offset BEFORE any
       // playback decisions. Reconnects re-run this too.
       this.beginOffsetSampling();
@@ -119,7 +122,11 @@ export class SyncedSocket {
 
   joinStation(name: string): void {
     this.desiredStation = name;
-    this.send({ type: "join-station", name });
+    // Before offset sampling finishes (e.g. a share-link join right at
+    // load), don't send yet — the post-sampling hook below sends exactly
+    // one join once the clock is measured, so scheduling is always done
+    // with a real offset.
+    if (this.syncedThisConnection) this.send({ type: "join-station", name });
   }
 
   leaveStation(): void {
@@ -154,6 +161,7 @@ export class SyncedSocket {
     // All samples in: trust the minimum-RTT one (see estimateOffset docs).
     this.offsetMs = estimateOffset(this.samples);
     this.bestRttMs = Math.min(...this.samples.map((s) => s.rttMs));
+    this.syncedThisConnection = true;
     this.emit("synced", { offsetMs: this.offsetMs, rttMs: this.bestRttMs });
 
     // If we were in a station before this (re)connection, rejoin it now.
