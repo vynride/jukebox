@@ -1,24 +1,26 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   Ghar Se Door — the art is the page.
+   Ghar Se Door — the art is the page, and there is only one page.
 
-   The formula of the trend sites: ONE full-bleed painterly illustration per
-   screen, a very large Devanagari title painted into the open sky of the
-   scene, the English name small beneath it, and almost no chrome — a corner
-   clock, a listener count, one compact player. No page-wide scrim: the art
-   shows at full strength; the station list and create form are light
-   overlays (soft blur only behind them) that let the picture breathe.
+   ONE full-bleed painterly illustration per screen, the name set very large
+   into the open part of the scene, and almost no chrome: a
+   corner clock and, once you join, the station itself standing where the
+   title stood. Joining does not navigate anywhere — the illustration
+   cross-fades, the wordmark becomes the station identity, and the station
+   list and create form collapse out of the way.
 
-   Image slots (public/img/):
-     hero.jpg            lobby background
-     rain-window.jpg     skin-warm       — window seat, rain, streetlights
-     bus-night.jpg       skin-warm-night — the night bus, one light on
-     platform-night.jpg  skin-moody      — the platform, sodium lamps
-   Each skin layers its slot over the current photo as a fallback, so a
-   missing illustration never leaves a blank page.
+   Image slots (public/img/), one distinct illustration each:
+     platform-night.jpg  lobby           the night platform, sodium lamps
+     rain-window.jpg     skin-warm       window seat, rain, streetlights
+     bus-night.jpg       skin-warm-night the night bus, one light on
+     dusk-window.jpg     skin-moody      train window at dusk, leaving town
 
-   Type: Yatra One for the painted Devanagari title (station-name-board
-   energy), Anton small for names, lowercase mono for everything else. No
-   left accent borders, no cards, no pill buttons, no tracked-caps small text.
+   Each skin also sets where the identity block sits (`--face-inset`) so type
+   lands in that painting's calm area rather than across its subject.
+
+   Type: Anton for the wordmark and every station name (destination-board
+   energy), lowercase mono for everything else. No cards, no pill buttons,
+   no tracked-caps small text. Yatra One stays loaded as the Devanagari face
+   (it only downloads if Devanagari is actually rendered, per unicode-range).
    ─────────────────────────────────────────────────────────────────────────── */
 
 @font-face {
@@ -66,12 +68,16 @@
   /* the only "panel" material on the page: a breath of blur, not a card */
   --overlay-bg: rgba(8, 10, 20, 0.34);
   --overlay-blur: 6px;
+
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --face-inset: 0%;
+  --art-pos: center;
 }
 
-/* ── image slots: art per screen; current photos as fallbacks underneath ── */
+/* ── image slots: one illustration per screen, none shared ─────────────── */
 
 body.skin-lobby {
-  --art: url("/img/hero.jpg");
+  --art: url("/img/platform-night.jpg");
   --accent: #f2c230;
   --accent-ink: #1a1404;
 }
@@ -89,9 +95,28 @@ body.skin-warm-night {
 }
 
 body.skin-moody {
-  --art: url("/img/platform-night.jpg");
-  --accent: #f2c230;
-  --accent-ink: #1a1404;
+  --art: url("/img/dusk-window.jpg");
+  --accent: #f7b733;
+  --accent-ink: #1a1204;
+}
+
+/* where type sits in each painting: the platform's open sky is centre-right,
+   the rain window's calm is the dark carriage wall on the right, the bus and
+   the dusk window are quiet down their left side. On the platform the crop is
+   pulled right as well, so the traveller stands clear to the left of the type
+   at every desktop width. */
+@media (min-width: 900px) {
+  body.skin-lobby {
+    --face-inset: 47%;
+    --art-pos: 80% center;
+  }
+  body.skin-warm { --face-inset: 58%; }
+  body.skin-warm-night { --face-inset: 0%; }
+  body.skin-moody { --face-inset: 0%; }
+}
+
+@media (min-width: 1280px) {
+  body.skin-lobby { --face-inset: 58%; }
 }
 
 /* ── base ──────────────────────────────────────────────────────────────── */
@@ -111,13 +136,13 @@ body {
   color: var(--paper);
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 0 clamp(1rem, 4vw, 3.5rem) 6.5rem;
+  padding: 0 var(--gutter) 4.5rem;
   overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
 }
 
 /* THE ART. Full-bleed, no scrim — only a whisper of vignette at the very
-   bottom so the footer/player never fight a bright patch of paint. */
+   bottom so the footer never fights a bright patch of paint. */
 body::before {
   content: "";
   position: fixed;
@@ -127,7 +152,21 @@ body::before {
     linear-gradient(180deg, rgba(0, 0, 0, 0) 70%, rgba(6, 8, 16, 0.5) 100%),
     var(--art);
   background-size: auto, cover;
-  background-position: center;
+  background-position: center, var(--art-pos);
+}
+
+/* the outgoing illustration, held on top and faded out so a join reads as
+   the scene changing rather than the page changing */
+#art-prev {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background-image: var(--art-prev, none);
+  background-size: cover;
+  background-position: var(--art-pos-prev, center);
+  transition: opacity 0.75s ease;
 }
 
 /* film grain, faint — the print texture that welds type into paint */
@@ -145,7 +184,7 @@ body::before {
   color: var(--accent-ink);
 }
 
-/* ── corner chrome ─────────────────────────────────────────────────────── */
+/* ── corner chrome: the clock, and nothing else ────────────────────────── */
 
 .corner {
   position: fixed;
@@ -159,115 +198,307 @@ body::before {
   gap: 0.5rem;
 }
 
-.corner-tl { left: 1.1rem; }
-.corner-tr { right: 1.1rem; }
+.corner-tl {
+  left: var(--gutter);
+}
 
 .wall-clock {
   font-size: 1rem;
   white-space: nowrap;
 }
 
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 8px #4ade80;
-  animation: live 2.2s ease-in-out infinite;
-  flex: none;
+/* ── the marquee: wordmark in the lobby, station identity once joined ──── */
+
+.marquee {
+  position: relative;
+  padding-top: clamp(4.25rem, 11vh, 6.5rem);
 }
 
-@keyframes live {
-  50% { opacity: 0.4; }
+.marquee-face {
+  position: relative;
+  margin-left: var(--face-inset);
+  max-width: calc(100% - var(--face-inset));
+  animation: rise-in 0.5s ease both;
 }
 
-.listeners {
-  font-size: 0.85rem;
+.marquee-face[hidden] {
+  display: none;
 }
 
-/* ── the hero title, painted into the open upper-left of the art ───────── */
-
-.hero {
-  padding-top: clamp(4.5rem, 11vh, 7rem);
-  margin-bottom: clamp(1.5rem, 4vh, 3rem);
-  max-width: 100%;
-}
-
-/* on wide screens the title steps into the painting's open sky (the
-   platform scene is clear from ~35% across); on phones it stays left */
-@media (min-width: 900px) {
-  .hero {
-    margin-left: 34%;
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
   }
 }
 
-/* very large Devanagari — sized to the viewport so it always reads as
-   painted-on signage, never a heading */
-.hero-deva {
-  font-family: var(--font-deva);
-  font-size: clamp(3.4rem, 13vw, 10.5rem);
-  line-height: 0.95;
-  color: var(--paper);
-  text-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.18),
-    0 6px 28px rgba(0, 0, 0, 0.45);
-  overflow-wrap: anywhere;
+@media (prefers-reduced-motion: reduce) {
+  .marquee-face {
+    animation: none;
+  }
+  #art-prev {
+    transition: none;
+  }
 }
 
-/* English name: small, quiet, beneath. One string, one-line swap. */
+/* the name, painted into the open part of the scene: one string, display
+   scale, sized to the viewport so it always reads as signage, not a heading */
 .wordmark {
   font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(1rem, 2.2vw, 1.4rem);
-  letter-spacing: 0.08em;
+  font-size: clamp(3.1rem, 7vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
   color: var(--paper);
-  margin-top: 0.6rem;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.18),
+    0 6px 28px rgba(0, 0, 0, 0.5);
 }
 
 .tagline {
-  margin-top: 0.4rem;
+  margin-top: 0.9rem;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   color: var(--paper-soft);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
 
-/* on the station page the art gets the whole frame — the hero steps back */
-body.in-station .hero {
-  display: none;
+/* ── station identity: the same slot, now holding the station ──────────── */
+
+.marquee-station {
+  max-width: min(34rem, calc(100% - var(--face-inset)));
+  padding-bottom: 0.5rem;
 }
 
-/* ── overlays: the only chrome that touches the art ────────────────────── */
+/* a soft local vignette, not a card: keeps cream type honest over an orange
+   dusk sky or a lit window without putting a scrim on the whole painting */
+.marquee-station::before {
+  content: "";
+  position: absolute;
+  inset: -3rem -3.5rem -3.5rem -3.5rem;
+  z-index: -1;
+  /* radii are exactly half the box, so the wash reaches zero on every edge:
+     a vignette with no seam anywhere against the paint */
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(6, 8, 16, 0.7) 0%,
+    rgba(6, 8, 16, 0.52) 50%,
+    rgba(6, 8, 16, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.now-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--paper-soft);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+.station-name {
+  font-family: var(--font-board);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 6vw, 4rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--paper);
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.55);
+}
+
+/* the track carries the marker swipe — the one loud mark in this block */
+.station-track {
+  font-family: var(--font-board);
+  font-weight: 400;
+  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+  background: linear-gradient(100deg, transparent 1%, var(--accent) 1% 99%, transparent 99%)
+    0 92% / 100% 0.24em no-repeat;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-top: 1rem;
+}
+
+.tape {
+  width: 100%;
+  height: 2px;
+  background: var(--rule);
+  margin-top: 1rem;
+}
+
+.tape-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+.ticker {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+  margin-top: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+.ticker-sep,
+.ticker-dur {
+  color: var(--paper-soft);
+  font-size: 0.9rem;
+}
+
+.listeners {
+  font-size: 0.8rem;
+  color: var(--paper-soft);
+  margin-left: 0.35rem;
+}
+
+.listeners::before {
+  content: "·";
+  margin-right: 0.5rem;
+}
+
+.station-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.35rem;
+}
+
+.changer {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--paper-soft);
+  min-width: 0;
+}
+
+.changer select {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--paper);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 0.1rem;
+  min-height: 44px;
+  border-radius: 0;
+  max-width: 12rem;
+}
+
+.changer select option {
+  background: #10152a;
+  color: var(--paper);
+}
+
+.leave-link {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--paper-soft);
+  background: none;
+  border: 0;
+  padding: 0 0.15rem;
+  min-height: 44px;
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+.leave-link:hover {
+  color: var(--accent);
+}
+
+/* ── lobby: list + form, collapsing away on join ───────────────────────── */
+
+.lobby {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-top: clamp(1.75rem, 6vh, 3.5rem);
+  transition:
+    grid-template-rows 0.5s ease,
+    opacity 0.35s ease,
+    margin-top 0.5s ease,
+    visibility 0s;
+}
+
+.lobby > .lobby-panel {
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.in-station .lobby {
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.5s ease,
+    opacity 0.3s ease,
+    margin-top 0.5s ease,
+    visibility 0s linear 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby,
+  body.in-station .lobby {
+    transition: none;
+  }
+}
 
 .overlay {
   background: var(--overlay-bg);
   -webkit-backdrop-filter: blur(var(--overlay-blur));
   backdrop-filter: blur(var(--overlay-blur));
-  padding: 1rem 1.15rem 1.15rem;
 }
 
-.lobby-grid {
+/* One panel, two grid cells, one hairline between them. Equal heights and a
+   shared header baseline come from the grid, not from tuned numbers, and the
+   panel sits on the same left axis as the name above it. */
+.lobby-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-  max-width: 68rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  margin-left: var(--face-inset);
+  max-width: min(46rem, calc(100% - var(--face-inset)));
 }
 
-/* wide screens: overlays sit low-left, under the title's line of sight,
-   leaving the middle of the painting to the picture */
-@media (min-width: 900px) {
-  .lobby-grid {
-    margin-top: clamp(1rem, 6vh, 4rem);
-    max-width: 60rem;
-  }
+.lobby-col {
+  display: flex;
+  flex-direction: column;
+  padding: 1.05rem 1.15rem 1.2rem;
+  min-width: 0;
+}
+
+.lobby-col + .lobby-col {
+  border-left: 1px solid var(--rule);
 }
 
 @media (max-width: 760px) {
-  .lobby-grid {
+  .lobby-panel {
     grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+
+  .lobby-col + .lobby-col {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
   }
 }
 
@@ -286,14 +517,6 @@ body.in-station .hero {
   flex: 1;
   border-bottom: 1px solid var(--rule);
   transform: translateY(-0.25em);
-}
-
-.rulehead-quiet {
-  color: var(--paper);
-}
-
-.rulehead-quiet::after {
-  content: none;
 }
 
 /* ── station list: names on a ruled sheet, the name IS the button ──────── */
@@ -320,7 +543,7 @@ body.in-station .hero {
 .lineup-name {
   font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(1.35rem, 3.6vw, 1.9rem);
+  font-size: clamp(1.3rem, 3.4vw, 1.8rem);
   text-transform: uppercase;
   letter-spacing: 0.02em;
   line-height: 1.1;
@@ -426,7 +649,7 @@ body.in-station .hero {
   border-bottom-color: var(--accent);
 }
 
-/* the one loud element on the page: a stamped block in IR blue */
+/* the one loud element in the lobby: a stamped block in IR blue */
 .go {
   align-self: flex-start;
   font-family: var(--font-board);
@@ -454,149 +677,15 @@ body.in-station .hero {
   }
 }
 
-/* ── station page: one compact player, bottom-center, art everywhere else ── */
+/* ── join/leave notes: a faint margin scribble above the footer ────────── */
 
-.player {
-  position: fixed;
-  left: 50%;
-  bottom: 3rem;
-  transform: translateX(-50%);
-  width: min(34rem, calc(100vw - 2rem));
-  z-index: 5;
-  background: var(--overlay-bg);
-  -webkit-backdrop-filter: blur(var(--overlay-blur));
-  backdrop-filter: blur(var(--overlay-blur));
-  padding: 0.85rem 1.1rem 0.9rem;
-}
-
-.player-station {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  margin-bottom: 0.25rem;
-}
-
-.station-title {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--paper-soft);
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-.leave-link {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--paper-soft);
-  background: none;
-  border: 0;
-  padding: 0 0.2rem;
-  min-height: 44px;
-  margin-left: auto;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.leave-link:hover {
-  color: var(--accent);
-}
-
-/* the track title carries the player — Anton, marker under it */
-.player-track {
-  font-family: var(--font-board);
-  font-weight: 400;
-  font-size: clamp(1.4rem, 4.5vw, 2rem);
-  line-height: 1.05;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--paper);
-  background: linear-gradient(100deg, transparent 1%, var(--accent) 1% 99%, transparent 99%)
-    0 74% / 100% 0.28em no-repeat;
-  display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  margin-bottom: 0.6rem;
-}
-
-.tape {
-  width: 100%;
-  height: 2px;
-  background: var(--rule);
-  margin-bottom: 0.45rem;
-}
-
-.tape-fill {
-  height: 100%;
-  width: 0;
-  background: var(--accent);
-}
-
-.ticker {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ticker-sep,
-.ticker-dur {
-  color: var(--paper-soft);
-  font-size: 0.85rem;
-}
-
-.changer {
-  margin-left: auto;
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  font-size: 0.7rem;
-  color: var(--paper-soft);
-  min-width: 0;
-}
-
-.changer select {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--paper);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  padding: 0.6rem 0.1rem;
-  min-height: 44px;
-  border-radius: 0;
-  max-width: 11rem;
-}
-
-.changer select option {
-  background: #10152a;
-  color: var(--paper);
-}
-
-@media (max-width: 560px) {
-  .changer {
-    margin-left: 0;
-    flex-basis: 100%;
-  }
-  .changer select {
-    max-width: 100%;
-    flex: 1;
-  }
-}
-
-/* join/leave notes: a faint margin scribble, top-right under the count */
 .event-log {
   list-style: none;
   padding: 0;
   position: fixed;
-  top: 3rem;
-  right: 1.1rem;
-  max-width: 14rem;
-  text-align: right;
+  left: var(--gutter);
+  bottom: 2.5rem;
+  max-width: min(16rem, calc(100vw - 2 * var(--gutter)));
   z-index: 4;
 }
 
@@ -612,27 +701,6 @@ body.in-station .hero {
   color: var(--paper);
 }
 
-/* sync readout: fine print, bottom-right, above the footer */
-.sync-fineprint {
-  position: fixed;
-  right: 1rem;
-  bottom: 2.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  color: var(--paper-soft);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
-  max-width: calc(100vw - 2rem);
-  text-align: right;
-  z-index: 6;
-}
-
-/* on phones the player sits above the sync line/footer with a little more room */
-@media (max-width: 560px) {
-  .player {
-    bottom: 3.6rem;
-  }
-}
-
 /* ── footer: fine print ────────────────────────────────────────────────── */
 
 .footer {
@@ -640,7 +708,7 @@ body.in-station .hero {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem var(--gutter);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--paper-soft);
@@ -649,4 +717,20 @@ body.in-station .hero {
   text-overflow: ellipsis;
   white-space: nowrap;
   z-index: 6;
+}
+
+/* ── phones: everything left, art re-framed onto its calm side ─────────── */
+
+@media (max-width: 899px) {
+  body.skin-moody {
+    --art-pos: 32% center;
+  }
+
+  .marquee {
+    padding-top: 4rem;
+  }
+
+  .marquee-station::before {
+    inset: -1.25rem calc(-1 * var(--gutter)) -1.5rem calc(-1 * var(--gutter));
+  }
 }

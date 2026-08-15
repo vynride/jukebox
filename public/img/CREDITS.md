@@ -8,13 +8,15 @@ background-painting register, the same faceless traveller in every scene.
 Originals were 16:9 PNGs; committed here as 1920px-wide JPEGs (ffmpeg,
 `-q:v 4`). MD5s pinned so the committed bytes are verifiable.
 
+Every slot gets its own illustration: no two screens in the app share a
+painting, so the lobby and each station are visually distinct.
+
 | file | scene | used for | md5 |
 |---|---|---|---|
-| `hero.jpg` | night platform: chai stall, red pillar box, traveller with a trolley bag looking down the line | lobby background | `b7605f763945b689bbb6787a10bc3b37` |
+| `platform-night.jpg` | night platform: chai stall, red pillar box, traveller with a trolley bag looking down the line | lobby background | `b7605f763945b689bbb6787a10bc3b37` |
 | `rain-window.jpg` | window seat in the rain: chai glass, book, earphones, a level crossing and cycle-rickshaw outside | skin **warm** | `1777428a004cd7db93f8610dbfe1bcd6` |
 | `bus-night.jpg` | sleeper bus at night: blue LED strip, curtains, a truck's tail-lights ahead | skin **warm-night** | `ea3697052ce316aa554c06e0a226e79a` |
-| `platform-night.jpg` | same night platform as `hero.jpg` | skin **moody** (hero station) | `b7605f763945b689bbb6787a10bc3b37` |
-| `dusk-window.jpg` | window seat at dusk: family on the platform, temple spire, orange sky | spare — not wired to a slot | `89e88fc9d796bb132f4d2fce109b012c` |
+| `dusk-window.jpg` | window seat at dusk: family on the platform, temple spire, orange sky | skin **moody** | `89e88fc9d796bb132f4d2fce109b012c` |
 
 Everything else visual is code: the film-grain overlay is an inline SVG
 turbulence filter (see `src/style.css`); the audio is self-synthesized (see

@@ -17,8 +17,9 @@ const player = new Player();
 
 // ── DOM handles ────────────────────────────────────────────────────────────
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
-const lobbyEl = $("lobby");
-const stationEl = $("station");
+const artPrevEl = $("art-prev");
+const faceLobbyEl = $("face-lobby");
+const faceStationEl = $("face-station");
 const stationListEl = $("station-list");
 const createForm = $<HTMLFormElement>("create-form");
 const createName = $<HTMLInputElement>("create-name");
@@ -30,7 +31,6 @@ const positionEl = $("position");
 const durationEl = $("duration");
 const tapeProgressEl = $("tape-progress");
 const listenersEl = $("listeners");
-const syncBadgeEl = $("sync-badge");
 const trackSelect = $<HTMLSelectElement>("track-select");
 const eventLogEl = $("event-log");
 const connStatusEl = $("conn-status");
@@ -56,7 +56,7 @@ function unlockAudio(): void {
 const VIBE_LABEL: Record<string, string> = {
   warm: "window seat",
   "warm-night": "night bus",
-  moody: "platform"
+  moody: "train window"
 };
 
 function renderStations(list: StationSummary[]): void {
@@ -95,22 +95,50 @@ function fillTrackSelects(): void {
   }
 }
 
+/**
+ * Swap the page skin. There is only ever one view, so the skin change IS the
+ * transition: the outgoing illustration is painted on top of the new one and
+ * faded away, and the body class drives the lobby/station layout in place.
+ */
+function setSkin(next: string): void {
+  const body = document.body;
+  if (body.className === next) return;
+  const style = getComputedStyle(body);
+  const outgoing = style.getPropertyValue("--art").trim();
+  const outgoingPos = style.getPropertyValue("--art-pos").trim() || "center";
+  body.className = next;
+  if (!outgoing) return;
+  artPrevEl.style.setProperty("--art-prev", outgoing);
+  artPrevEl.style.setProperty("--art-pos-prev", outgoingPos);
+  artPrevEl.style.transition = "none";
+  artPrevEl.style.opacity = "1";
+  void artPrevEl.offsetWidth; // land the reset before the fade starts
+  artPrevEl.style.transition = "";
+  artPrevEl.style.opacity = "0";
+}
+
 function showLobby(): void {
   currentState = null;
   player.stop();
   history.replaceState(null, "", "#");
-  document.body.className = "skin-lobby";
-  stationEl.hidden = true;
-  lobbyEl.hidden = false;
+  setSkin("skin-lobby");
+  // Same view, other face: the station identity gives the wordmark back.
+  faceStationEl.hidden = true;
+  faceLobbyEl.hidden = false;
+  positionEl.textContent = "0:00.0";
+  durationEl.textContent = "0:00";
+  tapeProgressEl.style.width = "0";
 }
 
 function showStation(state: StationStateMsg): void {
-  lobbyEl.hidden = true;
-  stationEl.hidden = false;
+  // No route change: the hero becomes the station, the lobby recedes.
+  faceLobbyEl.hidden = true;
+  faceStationEl.hidden = false;
   // Keep the URL shareable: send this link to a friend, they land tuned in.
+  // Arriving on that link renders this same state inline, with no navigation.
   history.replaceState(null, "", `#/s/${encodeURIComponent(state.name)}`);
   // Per-station theming: the station's vibe picks the visual skin.
-  document.body.className = `skin-${state.vibe} in-station`;
+  setSkin(`skin-${state.vibe} in-station`);
   stationNameEl.textContent = state.name;
   const track = socket.catalog.find((t) => t.id === state.trackId);
   trackTitleEl.textContent = track?.title ?? state.trackId;
@@ -120,7 +148,7 @@ function showStation(state: StationStateMsg): void {
 
 function renderListeners(members: string[]): void {
   const n = members.length;
-  listenersEl.textContent = n === 1 ? "1 listening — just you" : `${n} listening`;
+  listenersEl.textContent = n === 1 ? "1 listening, just you" : `${n} listening`;
 }
 
 function logEvent(text: string, kind: "join" | "leave" | "info"): void {
@@ -155,8 +183,10 @@ socket.on("hello", ({ stations }) => {
 
 socket.on("stations", (stations) => renderStations(stations));
 
+// The measured offset is load-bearing (it corrects every scheduling call) but
+// it is not the user's business, so it goes to the console, not the page.
 socket.on("synced", ({ offsetMs, rttMs }) => {
-  syncBadgeEl.textContent = `sync: offset ${offsetMs >= 0 ? "+" : ""}${offsetMs.toFixed(0)}ms · rtt ${rttMs.toFixed(0)}ms`;
+  console.log(`[sync] offset ${offsetMs.toFixed(0)}ms · best rtt ${rttMs.toFixed(0)}ms`);
 });
 
 socket.on("station-state", (state) => {
@@ -206,6 +236,9 @@ createForm.addEventListener("submit", (ev) => {
 $("leave-btn").addEventListener("click", () => {
   socket.leaveStation();
   showLobby();
+  // back in the lobby: drop the station's margin notes and its footer line
+  eventLogEl.replaceChildren();
+  connStatusEl.textContent = `connected · you are ${socket.clientId}`;
 });
 
 trackSelect.addEventListener("change", () => socket.changeTrack(trackSelect.value));

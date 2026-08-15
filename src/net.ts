@@ -104,7 +104,7 @@ export class SyncedSocket {
       // Exponential backoff with jitter: 0.5s, 1s, 2s, 4s, capped at 8s.
       const delay = Math.min(500 * 2 ** this.attempt, 8000) + Math.random() * 250;
       this.attempt += 1;
-      this.emit("status", `disconnected — retrying in ${(delay / 1000).toFixed(1)}s`);
+      this.emit("status", `disconnected, retrying in ${(delay / 1000).toFixed(1)}s`);
       setTimeout(() => this.connect(), delay);
     });
   }

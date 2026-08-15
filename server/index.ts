@@ -157,17 +157,16 @@ function broadcastLobby(): void {
 
 // ---------------------------------------------------------------------------
 // Seeded stations — the stops on the way out of your hometown. Created
-// through the normal createStation() path at boot, exactly as if five users
-// had typed these names into the create form.
+// through the normal createStation() path at boot, exactly as if three users
+// had typed these names into the create form. One per vibe, so no two
+// stations wear the same illustration (see public/img/CREDITS.md).
 // ---------------------------------------------------------------------------
 
 function seedStations(tracks: Track[]): void {
   const pick = (id: string) => tracks.find((t) => t.id === id)?.id ?? tracks[0]?.id ?? "";
-  createStation("Platform 1 Chai", "warm", pick("tapri-tabla")); // the last cup before boarding
-  createStation("Kota Express", "warm", pick("bombay-90s-groove")); // the coaching train
+  createStation("Kota Express", "moody", pick("bombay-90s-groove")); // the coaching train, leaving at dusk
   createStation("NH-44 Night Run", "warm-night", pick("highway-dhun")); // overnight bus back to the city
-  createStation("Hostel Room 204", "moody", pick("night-bus-riff")); // first night away, phone speaker
-  createStation("Shillong Bedroom Tapes", "moody", pick("bedroom-tape-loop"));
+  createStation("Hostel Room 204", "warm", pick("night-bus-riff")); // first night away, rain on the window
 }
 
 // ---------------------------------------------------------------------------

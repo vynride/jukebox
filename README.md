@@ -1,6 +1,6 @@
 # घर से दूर · Ghar Se Door
 
-*jo peeche chhoot gaya, saath sunte hain — what got left behind, we listen to together.*
+*the sounds you left behind, heard together.*
 
 You left. For coaching in Kota, for the hostel when the holidays ended, on the
 Sunday-night bus back to the city job. The sounds of home didn't come with you
@@ -106,30 +106,35 @@ server entirely — the music still plays.
 ## Stations are yours (no preset list)
 
 Server state is one `Map` keyed by the slug of whatever name you typed:
-`"Bhai Ka Garage 🔧"` → `bhai-ka-garage`. The five stations you see at boot
+`"Bhai Ka Garage 🔧"` → `bhai-ka-garage`. The three stations you see at boot
 are seeded through the exact same `createStation()` call a user's station
-goes through — nothing in the create/join path consults any fixed list.
+goes through — nothing in the create/join path consults any fixed list. A
+cutting-chai tapri, a Northeast indie bedroom-tapes crew, your "something
+nobody's thought of yet": all of those are stations users make, not fixtures.
 
 Every station has a shareable link (`/#/s/Hostel%20Room%20204`) — send it to
-a friend and they land already tuned in, one tap to unmute.
+a friend and they land already tuned in, one tap to unmute. There is only one
+view in this app: joining never navigates anywhere. The wordmark becomes the
+station, the illustration cross-fades to that station's scene, and the lobby
+collapses out of the way. A shared link opens straight into that same joined
+state, in place.
 
 Each station carries a `vibe` that picks its visual skin — "one station, any
 vibe", literally. The skins are the journey itself: the window seat with
 sodium streetlights through rain, the night bus with one strip light left on,
-the platform under its yellow name board at 11pm — each a full-bleed
-photograph under a warm night-blue scrim, destination-board display type,
-lowercase mono for everything small (reservation-chart energy), film grain.
-Imagery credited and md5-pinned in `public/img/CREDITS.md`.
+the train window at dusk as your town slides away. Every screen, lobby
+included, wears its own hand-generated illustration (no two are alike),
+full-bleed with no page scrim, destination-board display type and lowercase
+mono for everything small (reservation-chart energy), film grain over the
+lot. Imagery credited and md5-pinned in `public/img/CREDITS.md`.
 
 The seeded stations are the stops on the way out of your hometown:
 
 | seeded station | the stop | vibe/skin |
 |---|---|---|
-| Platform 1 Chai | the last cup before boarding | warm · window seat |
-| Kota Express | the coaching train | warm · window seat |
+| Kota Express | the coaching train, leaving at dusk | moody · train window |
 | NH-44 Night Run | the overnight bus back to the city | warm-night · night bus |
-| Hostel Room 204 | first night away, indie on a phone speaker | moody · platform |
-| Shillong Bedroom Tapes | Northeast indie, from the far end of the map | moody · platform |
+| Hostel Room 204 | first night away, rain on the window | warm · window seat |
 
 ## Bring your own cassette
 
@@ -145,12 +150,12 @@ files never enter git; they're your cassettes, plugged into the shared deck.
 ## Verifying the sync yourself
 
 - **Two windows, one station:** join the same station in two browser windows;
-  the `position` readout (top of the deck) ticks the same value in both. The
-  listeners line ("2 listening") is real membership.
+  the `position` readout under the station name ticks the same value in both.
+  The listeners line ("2 listening") is real membership.
 - **Late join:** start one window, wait ~20s, join from a second — it enters
   mid-track at the station's position, not at 0:00.
 - **Simulated drop:** DevTools → Network → Offline (or kill the wifi) in one
-  window. Watch the footer go "disconnected — retrying…", flip back online,
+  window. Watch the footer go "disconnected, retrying…", flip back online,
   and the client resyncs into the still-running station. The server log shows
   distinct `[leave]`/`[join]` lines; other listeners never notice a restart.
 - **Two stations, two timelines:** join different stations in two windows —
