@@ -38,6 +38,19 @@ const wallClockEl = $("wall-clock");
 
 let currentState: StationStateMsg | null = null;
 
+/**
+ * Unlock the AudioContext from a user gesture. Joining a station must never
+ * fail because audio couldn't unlock — the membership/sync layer works
+ * regardless, and playback errors surface in the event log instead.
+ */
+function unlockAudio(): void {
+  try {
+    player.ensureContext();
+  } catch (err) {
+    console.warn("audio unlock failed", err);
+  }
+}
+
 // ── Rendering ──────────────────────────────────────────────────────────────
 
 const VIBE_LABEL: Record<string, string> = {
@@ -60,8 +73,8 @@ function renderStations(list: StationSummary[]): void {
         <button class="btn btn-join" type="button">suno</button>`;
       li.querySelector(".station-card-name")!.textContent = s.name;
       li.querySelector("button")!.addEventListener("click", () => {
-        // The click is our user gesture: unlock the AudioContext here.
-        player.ensureContext();
+        console.log(`[ui] join click: ${s.name}`);
+        unlockAudio(); // the click is our user gesture: unlock the AudioContext
         socket.joinStation(s.name);
       });
       return li;
@@ -85,6 +98,7 @@ function fillTrackSelects(): void {
 function showLobby(): void {
   currentState = null;
   player.stop();
+  history.replaceState(null, "", "#");
   document.body.className = "skin-warm";
   stationEl.hidden = true;
   lobbyEl.hidden = false;
@@ -93,6 +107,8 @@ function showLobby(): void {
 function showStation(state: StationStateMsg): void {
   lobbyEl.hidden = true;
   stationEl.hidden = false;
+  // Keep the URL shareable: send this link to a friend, they land tuned in.
+  history.replaceState(null, "", `#/s/${encodeURIComponent(state.name)}`);
   // Per-station theming: the station's vibe picks the visual skin.
   document.body.className = `skin-${state.vibe}`;
   stationNameEl.textContent = state.name;
@@ -129,6 +145,12 @@ socket.on("hello", ({ stations }) => {
   connStatusEl.textContent = `station chalu hai · aap ${socket.clientId} ho`;
   fillTrackSelects();
   renderStations(stations);
+  // Shareable station links: /#/s/<name> tunes straight into that station.
+  // (Audio unlocks on the first tap anywhere, per browser autoplay rules.)
+  const shared = location.hash.match(/^#\/s\/(.+)$/);
+  if (shared && !socket.desiredStation) {
+    socket.joinStation(decodeURIComponent(shared[1]!));
+  }
 });
 
 socket.on("stations", (stations) => renderStations(stations));
@@ -173,7 +195,8 @@ createForm.addEventListener("submit", (ev) => {
   ev.preventDefault();
   const name = createName.value.trim();
   if (!name) return;
-  player.ensureContext(); // user gesture → unlock audio
+  console.log(`[ui] create submit: ${name}`);
+  unlockAudio(); // user gesture → unlock audio
   socket.createStation(name, createVibe.value, createTrack.value);
   createName.value = "";
 });
@@ -205,5 +228,9 @@ setInterval(() => {
     .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
     .toLowerCase();
 }, 1000);
+
+// Browsers only let audio start after a user gesture; any tap anywhere
+// counts, so a shared-link visitor just taps once and is in sync.
+document.addEventListener("pointerdown", unlockAudio);
 
 socket.connect();

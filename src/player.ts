@@ -20,6 +20,9 @@ export class Player {
   /** What is currently scheduled, kept for the position readout. */
   private current: { state: StationStateMsg; durationMs: number } | null = null;
 
+  /** Bumped on every playStation call; stale async completions bail out. */
+  private generation = 0;
+
   /** Must be called from a user gesture (browser autoplay policy). */
   ensureContext(): AudioContext {
     if (!this.ctx) {
@@ -54,7 +57,11 @@ export class Player {
    */
   async playStation(state: StationStateMsg, src: string, serverNow: () => number): Promise<void> {
     const ctx = this.ensureContext();
+    const generation = ++this.generation;
     const buffer = await this.loadBuffer(src);
+    // A newer station-state may have arrived while we were decoding — if so,
+    // that call owns the deck now and this one must not touch it.
+    if (generation !== this.generation) return;
     const durationMs = buffer.duration * 1000;
 
     this.stop();

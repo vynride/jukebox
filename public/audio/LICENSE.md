@@ -3,9 +3,9 @@
 Every file in this directory was **synthesized from scratch for this project**
 on 2026-08-15 using ffmpeg's `aevalsrc`/`anoisesrc` signal generators — pure
 sine/noise math, no samples, no recordings, no copyrighted material of any
-kind. The exact generation recipes are simple sine-sum expressions (dholak-ish
-decaying thumps, harmonium-style detuned reed chords, bell tones over pink
-tape hiss).
+kind. The exact generation commands are committed at
+[`scripts/generate-audio.sh`](../../scripts/generate-audio.sh) — run it to
+reproduce these files from nothing but ffmpeg's signal generators.
 
 | file | intent |
 |------|--------|

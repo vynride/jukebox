@@ -103,6 +103,9 @@ Server state is one `Map` keyed by the slug of whatever name you typed:
 are seeded through the exact same `createStation()` call a user's station
 goes through — nothing in the create/join path consults any fixed list.
 
+Every station has a shareable link (`/#/s/Night%20Bus%20to%20Chandigarh`) —
+send it to a friend and they land already tuned in, one tap to unmute.
+
 Each station carries a `vibe` that picks its visual skin — "one station, any
 vibe", literally:
 
@@ -114,7 +117,7 @@ vibe", literally:
 | Night Bus to Chandigarh | Hindi indie rock | moody |
 | Shillong Bedroom Tapes | Northeast indie | moody |
 
-## Bring your own cassette 📼
+## Bring your own cassette
 
 The repo ships only **CC0, self-synthesized instrumental loops**
 (`public/audio/`, provenance in `public/audio/LICENSE.md`) — no copyrighted

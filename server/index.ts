@@ -11,7 +11,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 
 const PORT = Number(process.env.PORT ?? 4600);
@@ -337,14 +337,16 @@ function handleRequest(req: IncomingMessage, res: ServerResponse): void {
 
   try {
     if (safePath.startsWith("/media/")) {
-      const filePath = join(MEDIA_DIR, safePath.slice("/media/".length));
-      if (resolve(filePath).startsWith(MEDIA_DIR) && existsSync(filePath) && statSync(filePath).isFile()) {
+      const filePath = resolve(MEDIA_DIR, safePath.slice("/media/".length));
+      // Containment check includes the trailing separator so a sibling dir
+      // like media-evil/ can never pass as inside media/.
+      if (filePath.startsWith(MEDIA_DIR + sep) && existsSync(filePath) && statSync(filePath).isFile()) {
         serveFile(res, filePath);
         return;
       }
     } else {
-      const filePath = join(DIST_DIR, safePath === "/" ? "index.html" : safePath);
-      if (resolve(filePath).startsWith(DIST_DIR) && existsSync(filePath) && statSync(filePath).isFile()) {
+      const filePath = resolve(DIST_DIR, safePath === "/" ? "index.html" : `.${safePath}`);
+      if (filePath.startsWith(DIST_DIR + sep) && existsSync(filePath) && statSync(filePath).isFile()) {
         serveFile(res, filePath);
         return;
       }
