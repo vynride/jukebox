@@ -17,7 +17,7 @@ reproduce these files from nothing but ffmpeg's signal generators.
 | `harmonium-drift.mp3` | sustained reed-organ chord, breathing vibrato |
 
 **License: CC0 1.0 / public domain.** Dedicated to the public domain by the
-Sur Adda project; use them for anything.
+Ghar Se Door project; use them for anything.
 
 Personal music (anything you actually own but can't redistribute) belongs in
 the gitignored `media/` drop-in directory — see "bring your own cassette" in

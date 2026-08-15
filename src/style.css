@@ -1,16 +1,18 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   Sur Adda — poster grammar, not component grammar.
+   Ghar Se Door — the ride out of your hometown, as a page.
 
-   The page is a gig poster: type IS the layout, set straight on a full-bleed
-   photograph under a dark scrim. Nothing lives in a box. Anton carries every
-   display line; everything small is lowercase mono, untracked, like a printed
-   note. The accent works as a marker-underline and one inverted ticket block —
-   never as a border. Two print artifacts, no more: an off-register second
-   impression of the wordmark, and a faint halftone dot screen in the scrim.
+   The world is the journey object itself: a sleeper coach at night, the
+   window seat with streetlights streaking past in the rain, the platform
+   under sodium lamps, the reservation chart taped to the coach door. Type IS
+   the layout, set straight on the photograph under a warm night-blue scrim.
+   Nothing lives in a box. Display lines are set like a stencilled coach
+   number / destination board; everything small is lowercase mono, untracked,
+   like a chart print. Two print artifacts only: the wordmark's second
+   impression (a stamped destination board) and a faint chart-paper screen.
 
-   warm       : red smoke over a festival crowd — the big amber gig
-   warm-night : foggy highway, taillight streaks — the drive to the gig
-   moody      : teal-lit crowd, hands up — the small dark venue
+   warm       : window seat, rain, sodium streetlights — the ride itself
+   warm-night : the night bus, curtains drawn, one strip light
+   moody      : the platform, 11pm, yellow name board — where you left from
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Self-hosted fonts (public/fonts/, Google Fonts, OFL — see LICENSE.md). */
@@ -46,34 +48,48 @@
 }
 
 :root {
-  --font-poster: "Anton", "Arial Narrow", Impact, sans-serif;
+  --font-board: "Anton", "Arial Narrow", Impact, sans-serif;
   --font-deva: "Yatra One", serif;
   --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --ink: #f2f0ea;
-  --ink-soft: rgba(242, 240, 234, 0.6);
-  --rule: rgba(242, 240, 234, 0.22);
+  /* the ticket-paper cream everything is printed in */
+  --paper: #f1e6cf;
+  --paper-soft: rgba(241, 230, 207, 0.6);
+  --rule: rgba(241, 230, 207, 0.22);
+
+  /* Indian Railways blue + rust: the coach livery, used as marks not borders */
+  --ir-blue: #1f4e8c;
+  --rust: #b8452b;
 }
 
-/* ── skins: the photo behind the show, and the one hot colour ──────────── */
+/* ── skins: which part of the journey you're in ────────────────────────── */
 
 body.skin-warm {
-  --backdrop: url("/img/stage-warm.jpg");
-  --accent: #ffb100;
-  --accent-ink: #140d02;
+  --backdrop: url("/img/rain-window.jpg");
+  --accent: #f0a23a;              /* sodium lamp through wet glass */
+  --accent-ink: #1a0f04;
+  --scrim-top: rgba(14, 18, 34, 0.78);
+  --scrim-mid: rgba(14, 18, 34, 0.5);
+  --scrim-bot: rgba(10, 12, 24, 0.9);
 }
 
 body.skin-warm-night {
-  --backdrop: url("/img/highway-night.jpg");
-  --accent: #ff3b30;
-  --accent-ink: #fff2f1;
+  --backdrop: url("/img/bus-night.jpg");
+  --accent: #ff7a3d;              /* the one strip light left on */
+  --accent-ink: #1a0a04;
+  --scrim-top: rgba(12, 12, 24, 0.7);
+  --scrim-mid: rgba(12, 12, 24, 0.5);
+  --scrim-bot: rgba(8, 8, 18, 0.9);
 }
 
 body.skin-moody {
-  --backdrop: url("/img/crowd-teal.jpg");
-  --accent: #5ef2dc;
-  --accent-ink: #041412;
+  --backdrop: url("/img/platform-night.jpg");
+  --accent: #f2c230;              /* the yellow station name board */
+  --accent-ink: #1a1404;
+  --scrim-top: rgba(10, 16, 34, 0.74);
+  --scrim-mid: rgba(10, 16, 34, 0.5);
+  --scrim-bot: rgba(6, 10, 24, 0.9);
 }
 
 /* ── base ──────────────────────────────────────────────────────────────── */
@@ -85,29 +101,29 @@ body.skin-moody {
 
 body {
   font-family: var(--font-body);
-  background: #08080b;
-  color: var(--ink);
+  background: #0b0e1a;
+  color: var(--paper);
   min-height: 100vh;
   padding: 1.6rem clamp(1rem, 5vw, 4.5rem) 5rem;
   overflow-x: hidden;
 }
 
-/* The show, full-bleed: photo under a heavy scrim so type always wins.
-   The faint radial-dot layer is the halftone screen — print artifact #2. */
+/* The window. Photo under a night-blue scrim (not black) so it stays warm;
+   the faint dot layer is chart-paper print texture — artifact #2. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   background-image:
-    radial-gradient(rgba(242, 240, 234, 0.045) 1px, transparent 1.4px),
-    linear-gradient(180deg, rgba(6, 6, 9, 0.84) 0%, rgba(6, 6, 9, 0.62) 45%, rgba(6, 6, 9, 0.93) 100%),
+    radial-gradient(rgba(241, 230, 207, 0.04) 1px, transparent 1.4px),
+    linear-gradient(180deg, var(--scrim-top) 0%, var(--scrim-mid) 45%, var(--scrim-bot) 100%),
     var(--backdrop);
   background-size: 7px 7px, auto, cover;
   background-position: 0 0, center, center;
 }
 
-/* film grain over everything — welds photo and type into one print */
+/* film grain over everything — the coach window is never clean */
 #grain {
   position: fixed;
   inset: 0;
@@ -122,7 +138,7 @@ body::before {
   color: var(--accent-ink);
 }
 
-/* ── masthead ──────────────────────────────────────────────────────────── */
+/* ── masthead: the destination board ───────────────────────────────────── */
 
 .masthead {
   display: flex;
@@ -132,50 +148,64 @@ body::before {
   margin-bottom: clamp(2rem, 5vw, 3.6rem);
 }
 
+/* painted station-name-board Devanagari, in the board yellow */
 .nameplate-deva {
   font-family: var(--font-deva);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   color: var(--accent);
   line-height: 1;
 }
 
-/* Print artifact #1: the wordmark's second, off-register impression.
-   Pure CSS (text-shadow), so the site name stays a one-string swap in HTML. */
+/* Print artifact #1: the wordmark reads like a stencilled destination board —
+   cream face, a rust second impression a hair off-register (text-shadow only,
+   so the site name stays a one-string swap in HTML). Smaller and warmer than
+   a poster headline: it's a board, not a shout. */
 .wordmark {
-  font-family: var(--font-poster);
+  font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(3.2rem, 10vw, 6.5rem);
-  line-height: 0.92;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  line-height: 0.95;
   text-transform: uppercase;
-  color: var(--ink);
+  letter-spacing: 0.02em;
+  color: var(--paper);
   margin-top: 0.3rem;
-  text-shadow: 0.045em 0.035em 0 var(--accent);
+  text-shadow: 0.04em 0.03em 0 var(--rust);
 }
 
 .tagline {
   margin-top: 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--ink-soft);
+  font-size: 0.78rem;
+  color: var(--paper-soft);
 }
 
-/* the clock hangs right and sits a touch off-level — deliberately */
 .masthead-side {
   text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
 }
 
+/* the coach clock — a touch off-level, like it's taped up */
 .wall-clock {
   display: inline-block;
   font-family: var(--font-mono);
   font-size: 1.15rem;
-  color: var(--ink);
+  color: var(--paper);
   transform: rotate(1.5deg);
   border-bottom: 1px solid var(--rule);
   padding-bottom: 0.2rem;
   white-space: nowrap;
 }
 
-/* ── ruled headings: a printed note with a rule running off it ─────────── */
+.masthead-note {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--paper-soft);
+}
+
+/* ── ruled headings: a chart line with the rule running off it ─────────── */
 
 .rulehead {
   display: flex;
@@ -183,7 +213,7 @@ body::before {
   gap: 0.8rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
   margin-bottom: 0.4rem;
 }
 
@@ -198,7 +228,7 @@ body::before {
   content: none;
 }
 
-/* ── the lineup wall ───────────────────────────────────────────────────── */
+/* ── the chart: stations as coach numbers on a reservation list ────────── */
 
 .lineup {
   list-style: none;
@@ -213,23 +243,24 @@ body::before {
   flex-wrap: wrap;
   gap: 0.2rem 1.2rem;
   padding: 0.55rem 0;
-  border-bottom: 1px solid var(--rule); /* setlist sheet rules, not card boxes */
+  border-bottom: 1px solid var(--rule); /* chart rules, not card boxes */
 }
 
-/* poster bill: sizes tier and lines drift — nothing sits on one grid line */
-.lineup-tier-1 .lineup-name { font-size: clamp(2.1rem, 6vw, 3.4rem); }
-.lineup-tier-2 .lineup-name { font-size: clamp(1.7rem, 4.8vw, 2.6rem); }
-.lineup-tier-3 .lineup-name { font-size: clamp(1.4rem, 4vw, 2.1rem); }
+/* tiered like a route board — the hero stop largest, lines drifting */
+.lineup-tier-1 .lineup-name { font-size: clamp(2rem, 5.6vw, 3.1rem); }
+.lineup-tier-2 .lineup-name { font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
+.lineup-tier-3 .lineup-name { font-size: clamp(1.35rem, 3.8vw, 2rem); }
 .lineup-tier-2 { margin-left: clamp(0rem, 4vw, 2.6rem); }
 .lineup-tier-3 { margin-left: clamp(0rem, 2vw, 1.2rem); }
 
 /* the name IS the button — bare type, no chrome */
 .lineup-name {
-  font-family: var(--font-poster);
+  font-family: var(--font-board);
   font-weight: 400;
   text-transform: uppercase;
+  letter-spacing: 0.02em;
   line-height: 1.05;
-  color: var(--ink);
+  color: var(--paper);
   background: none;
   border: 0;
   padding: 0;
@@ -237,33 +268,31 @@ body::before {
   cursor: pointer;
 }
 
-/* hover/focus = marker swipe under the name (angled ends, like a real pen) */
+/* hover/focus = the sodium-yellow marker a TTE drags under your name */
 .lineup-name:hover .lineup-title,
 .lineup-name:focus-visible .lineup-title {
   background: linear-gradient(100deg, transparent 1.5%, var(--accent) 1.5% 98.5%, transparent 98.5%)
     0 68% / 100% 0.34em no-repeat;
+  color: var(--paper);
 }
 
 .lineup-name:focus-visible {
   outline: none;
 }
 
+/* berth count: superscript in the coach-livery blue/rust, never a border */
 .lineup-count {
   font-family: var(--font-mono);
   font-size: 0.45em;
   margin-left: 0.35em;
   vertical-align: super;
+  color: var(--accent);
 }
 
-.vibe-warm .lineup-count { color: #ffb100; }
-.vibe-warm-night .lineup-count { color: #ff3b30; }
-.vibe-moody .lineup-count { color: #5ef2dc; }
-
-/* the gig-listing line hangs right of the name */
 .lineup-meta {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
   margin-left: auto;
 }
 
@@ -279,8 +308,14 @@ body::before {
 .ticket-no {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
   margin-bottom: 0.7rem;
+}
+
+/* the conductor's punch: a rust-inked ticket number */
+.ticket-punch {
+  color: var(--rust);
+  font-weight: 700;
 }
 
 .ticket .rulehead {
@@ -293,12 +328,12 @@ body::before {
   gap: 0.85rem;
 }
 
-/* printed-form fields: an underline on the backdrop, nothing filled */
+/* printed-form fields: an underline on the window, nothing filled */
 .ticket-fields input,
 .ticket-fields select {
   font-family: var(--font-mono);
   font-size: 0.92rem;
-  color: var(--ink);
+  color: var(--paper);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
@@ -307,12 +342,12 @@ body::before {
 }
 
 .ticket-fields select option {
-  background: #101014;
-  color: var(--ink);
+  background: #10152a;
+  color: var(--paper);
 }
 
 .ticket-fields input::placeholder {
-  color: var(--ink-soft);
+  color: var(--paper-soft);
 }
 
 .ticket-fields input:focus,
@@ -321,26 +356,27 @@ body::before {
   border-bottom-color: var(--accent);
 }
 
-/* the one loud element on the page: inverted accent block */
+/* the one loud element on the page: the boarding stamp in IR blue */
 .ticket-go {
   align-self: flex-start;
-  font-family: var(--font-poster);
+  font-family: var(--font-board);
   font-weight: 400;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   text-transform: uppercase;
-  background: var(--accent);
-  color: var(--accent-ink);
+  letter-spacing: 0.06em;
+  background: var(--ir-blue);
+  color: var(--paper);
   border: 0;
   padding: 0.45rem 1.2rem 0.35rem;
   cursor: pointer;
+  transform: rotate(-1.2deg);
 }
 
 .ticket-go:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 rgba(6, 6, 9, 0.7);
+  background: var(--rust);
 }
 
-/* ── station page: the poster dissolves the player ─────────────────────── */
+/* ── station page: inside the coach ────────────────────────────────────── */
 
 #station {
   max-width: 60rem;
@@ -366,16 +402,17 @@ body::before {
 }
 
 .station-title {
-  font-family: var(--font-poster);
+  font-family: var(--font-board);
   font-size: clamp(1.4rem, 4vw, 2rem);
   text-transform: uppercase;
-  color: var(--ink);
+  letter-spacing: 0.02em;
+  color: var(--paper);
 }
 
 .leave-link {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
   background: none;
   border: 0;
   padding: 0;
@@ -399,19 +436,20 @@ body::before {
 .nowplaying-label {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
 }
 
-/* the track title is the headline of the night — accent marker behind it */
+/* the track title is what's playing on the phone speaker — marker under it */
 .nowplaying-title {
-  font-family: var(--font-poster);
+  font-family: var(--font-board);
   font-weight: 400;
-  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  font-size: clamp(2.2rem, 7vw, 4.2rem);
   line-height: 1;
   text-transform: uppercase;
-  color: var(--ink);
+  letter-spacing: 0.02em;
+  color: var(--paper);
   background: linear-gradient(100deg, transparent 1%, var(--accent) 1% 99%, transparent 99%)
-    0 74% / 100% 0.32em no-repeat;
+    0 74% / 100% 0.3em no-repeat;
 }
 
 .ticker {
@@ -422,7 +460,7 @@ body::before {
 
 .ticker-sep,
 .ticker-dur {
-  color: var(--ink-soft);
+  color: var(--paper-soft);
   font-size: 1.05rem;
 }
 
@@ -441,13 +479,13 @@ body::before {
 .listeners {
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: var(--ink);
+  color: var(--paper);
 }
 
 .changer {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
@@ -457,7 +495,7 @@ body::before {
 .changer select {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--ink);
+  color: var(--paper);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
@@ -466,11 +504,11 @@ body::before {
 }
 
 .changer select option {
-  background: #101014;
-  color: var(--ink);
+  background: #10152a;
+  color: var(--paper);
 }
 
-/* join/leave notes: a running margin scribble, not toast components */
+/* boarded / got off — a running margin scribble, not toasts */
 .event-log {
   list-style: none;
   padding: 0;
@@ -481,7 +519,7 @@ body::before {
 .event {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
   padding: 0.18rem 0;
 }
 
@@ -490,20 +528,20 @@ body::before {
 }
 
 .event-join {
-  color: var(--ink);
+  color: var(--paper);
 }
 
-/* sync readout: fine print, bottom right, where a printer's mark would sit */
+/* sync readout: fine print, bottom right, like the printer's line on a chart */
 .sync-fineprint {
   position: fixed;
   right: 1rem;
   bottom: 2.3rem;
   font-family: var(--font-mono);
   font-size: 0.62rem;
-  color: var(--ink-soft);
+  color: var(--paper-soft);
 }
 
-/* ── footer: ticket fine print ─────────────────────────────────────────── */
+/* ── footer: reservation-chart fine print ──────────────────────────────── */
 
 .footer {
   position: fixed;
@@ -513,7 +551,7 @@ body::before {
   padding: 0.45rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  color: var(--ink-soft);
-  background: rgba(8, 8, 11, 0.88);
+  color: var(--paper-soft);
+  background: rgba(10, 13, 26, 0.88);
   border-top: 1px solid var(--rule);
 }

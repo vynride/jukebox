@@ -1,20 +1,27 @@
-# सुर अड्डा · Sur Adda
+# घर से दूर · Ghar Se Door
 
-*har adda, ek dhun — one station, any vibe.*
+*jo peeche chhoot gaya, saath sunte hain — what got left behind, we listen to together.*
 
-In the 90s and 2000s nobody in India listened alone. The barber's radio decided
-what the whole salon hummed while you got the ₹20 cut. The dhaba's speaker
-crackled the same Kumar Sanu song over every glass of cutting chai. A truck
-cab on NH-44 was a two-seat concert hall doing 60 through the night. The music
-wasn't yours or mine — it was *the place's*, and everyone in the place heard
-the same beat at the same instant.
+You left. For coaching in Kota, for the hostel when the holidays ended, on the
+Sunday-night bus back to the city job. The sounds of home didn't come with you
+— but tonight, everyone who left hears the same track at the same instant.
+That's the whole idea: sync isn't a feature here, it's how far-away people sit
+in one coach together.
 
-Sur Adda brings that back, but the *place* is now a station anyone can open —
-named anything, themed any vibe. Your barber-shop revival, your trucker night
-run, your Shillong bedroom-tapes crew, your "something nobody's thought of
-yet". Everyone tuned to a station hears the **same track at the same position,
-actually synchronized** — not a decorative "28 online" counter, but real
-clients scheduled onto one shared clock.
+The journey passes *through* the places where India used to listen together —
+and those are the stations. The barber's radio deciding what the whole salon
+hummed during the ₹20 cut. The platform tea stall's speaker crackling the same
+Kumar Sanu song over every glass of cutting chai before your train. The truck
+or bus cab on NH-44, a two-seat concert hall doing 60 through the night. The
+music was never yours or mine — it was *the place's*, and everyone in the place
+heard the same beat at the same instant.
+
+Ghar Se Door makes each of those a station anyone can open — named anything,
+themed any vibe: your Kota coaching train, your first-night hostel room, your
+Shillong bedroom-tapes crew, your "something nobody's thought of yet".
+Everyone tuned in hears the **same track at the same position, actually
+synchronized** — not a decorative "28 online" counter, but real clients
+scheduled onto one shared clock.
 
 ## Run it
 
@@ -103,21 +110,26 @@ Server state is one `Map` keyed by the slug of whatever name you typed:
 are seeded through the exact same `createStation()` call a user's station
 goes through — nothing in the create/join path consults any fixed list.
 
-Every station has a shareable link (`/#/s/Night%20Bus%20to%20Chandigarh`) —
-send it to a friend and they land already tuned in, one tap to unmute.
+Every station has a shareable link (`/#/s/Hostel%20Room%20204`) — send it to
+a friend and they land already tuned in, one tap to unmute.
 
 Each station carries a `vibe` that picks its visual skin — "one station, any
-vibe", literally. Skins are dark and photographic: a full-bleed gig / night-road
-photograph per vibe under a heavy scrim, Anton poster type, film grain —
-imagery credited in `public/img/CREDITS.md`.
+vibe", literally. The skins are the journey itself: the window seat with
+sodium streetlights through rain, the night bus with one strip light left on,
+the platform under its yellow name board at 11pm — each a full-bleed
+photograph under a warm night-blue scrim, destination-board display type,
+lowercase mono for everything small (reservation-chart energy), film grain.
+Imagery credited and md5-pinned in `public/img/CREDITS.md`.
 
-| seeded station | world | vibe/skin |
+The seeded stations are the stops on the way out of your hometown:
+
+| seeded station | the stop | vibe/skin |
 |---|---|---|
-| Deluxe Hair Art | 90s Bollywood barber shop | warm |
-| NH-44 Night Run | trucker cab, night highway | warm-night |
-| Cutting Chai Tapri | tea stall | warm |
-| Night Bus to Chandigarh | Hindi indie rock | moody |
-| Shillong Bedroom Tapes | Northeast indie | moody |
+| Platform 1 Chai | the last cup before boarding | warm · window seat |
+| Kota Express | the coaching train | warm · window seat |
+| NH-44 Night Run | the overnight bus back to the city | warm-night · night bus |
+| Hostel Room 204 | first night away, indie on a phone speaker | moody · platform |
+| Shillong Bedroom Tapes | Northeast indie, from the far end of the map | moody · platform |
 
 ## Bring your own cassette
 

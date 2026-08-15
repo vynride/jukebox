@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sur Adda — har adda, ek dhun</title>
+    <title>Ghar Se Door — jo peeche chhoot gaya, saath sunte hain</title>
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -12,45 +12,46 @@
 
     <header class="masthead">
       <div>
-        <p class="nameplate-deva">सुर अड्डा</p>
-        <!-- site name: ONE string; the off-register print copy is pure CSS -->
-        <h1 class="wordmark" id="wordmark">SUR ADDA</h1>
-        <p class="tagline">har adda, ek dhun — one station, any vibe</p>
+        <p class="nameplate-deva">घर से दूर</p>
+        <!-- site name: ONE string; the destination-board treatment is pure CSS -->
+        <h1 class="wordmark" id="wordmark">Ghar Se Door</h1>
+        <p class="tagline">jo peeche chhoot gaya, saath sunte hain</p>
       </div>
       <div class="masthead-side">
         <span class="wall-clock" id="wall-clock" title="local time">--:--</span>
+        <span class="masthead-note">aaj ki raat · sab door se</span>
       </div>
     </header>
 
     <main>
-      <!-- ── Lobby: the lineup wall. Type on the backdrop, names are targets. ── -->
+      <!-- ── Lobby: the chart. Station names are the click target. ── -->
       <section id="lobby">
-        <p class="rulehead">stations chalu hain — aaj ki lineup</p>
+        <p class="rulehead">kaun kahan sun raha hai</p>
         <ul id="station-list" class="lineup"></ul>
 
-        <!-- create/join: a ticket stub, not a form panel -->
+        <!-- create/join: a ticket stub, printed-form fields -->
         <form id="create-form" class="ticket" autocomplete="off">
-          <p class="ticket-no">adda pass · № 4600 · admit all</p>
-          <p class="rulehead rulehead-quiet">apna adda kholo — name it anything; if it exists, you join it</p>
+          <p class="ticket-no">ticket · <span class="ticket-punch">4600</span> · SL · berth ke liye naam likho</p>
+          <p class="rulehead rulehead-quiet">apna dabba banao — name it anything; if it exists, you board it</p>
           <div class="ticket-fields">
-            <input id="create-name" type="text" placeholder="e.g. Shillong Bedroom Tapes" required maxlength="60" />
+            <input id="create-name" type="text" placeholder="e.g. Hostel Room 204" required maxlength="60" />
             <select id="create-vibe" title="vibe">
-              <option value="warm">warm · din ka adda</option>
-              <option value="warm-night">warm · raat ki gaadi</option>
-              <option value="moody">moody · andheri gali</option>
+              <option value="warm">window seat · raat ki barish</option>
+              <option value="warm-night">night bus · parda kheench lo</option>
+              <option value="moody">platform · sodium lamp</option>
             </select>
             <select id="create-track" title="track"></select>
-            <button type="submit" class="ticket-go">chalu karo</button>
+            <button type="submit" class="ticket-go">chadho</button>
           </div>
         </form>
       </section>
 
-      <!-- ── Station: the poster page. No panel — type straight on the show. ── -->
+      <!-- ── Station: the coach. Type straight on the window. ── -->
       <section id="station" hidden>
         <p class="rulehead station-rulehead">
           <span class="live-dot" aria-hidden="true"></span>
           <span id="station-name" class="station-title">—</span>
-          <button id="leave-btn" class="leave-link" type="button">bahar niklo</button>
+          <button id="leave-btn" class="leave-link" type="button">utar jao</button>
         </p>
 
         <div class="nowplaying">
@@ -62,7 +63,7 @@
             <span id="duration" class="ticker-dur">0:00</span>
           </p>
           <div class="tape"><div id="tape-progress" class="tape-fill"></div></div>
-          <p id="listeners" class="listeners">sab sun rahe hain — 1 log</p>
+          <p id="listeners" class="listeners">1 log door se sun rahe hain</p>
 
           <label class="changer">
             badlo cassette:
@@ -76,7 +77,7 @@
     </main>
 
     <footer class="footer">
-      <span id="conn-status" class="conn-status">connecting…</span>
+      <span id="conn-status" class="conn-status">PNR · connecting…</span>
     </footer>
   </body>
 </html>

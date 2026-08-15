@@ -1,9 +1,9 @@
 {
-  "name": "sur-adda",
+  "name": "ghar-se-door",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Sur Adda — synchronized listening stations. har adda, ek dhun.",
+  "description": "Ghar Se Door — synchronized listening stations for everyone who left home. jo peeche chhoot gaya, saath sunte hain.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

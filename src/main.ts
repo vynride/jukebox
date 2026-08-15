@@ -1,5 +1,5 @@
 /**
- * Sur Adda client — wiring between the synced socket, the Web Audio player,
+ * Ghar Se Door client — wiring between the synced socket, the Web Audio player,
  * and the deck UI. No framework; the DOM is small enough to hold by hand.
  */
 import { SyncedSocket, type StationStateMsg, type StationSummary } from "./net";
@@ -54,9 +54,9 @@ function unlockAudio(): void {
 // ── Rendering ──────────────────────────────────────────────────────────────
 
 const VIBE_LABEL: Record<string, string> = {
-  warm: "din ka adda",
-  "warm-night": "raat ki gaadi",
-  moody: "andheri gali"
+  warm: "window seat",
+  "warm-night": "night bus",
+  moody: "platform"
 };
 
 function renderStations(list: StationSummary[]): void {
@@ -71,7 +71,7 @@ function renderStations(list: StationSummary[]): void {
         <button class="lineup-name" type="button">
           <span class="lineup-title"></span>${s.listeners > 0 ? `<sup class="lineup-count">${s.listeners}</sup>` : ""}
         </button>
-        <span class="lineup-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `sun rahe hain — ${label}` : "khaali hai"}</span>`;
+        <span class="lineup-meta">${VIBE_LABEL[s.vibe] ?? s.vibe} · ${s.listeners > 0 ? `${label} door se sun rahe hain` : "dabba khaali hai"}</span>`;
       li.querySelector(".lineup-title")!.textContent = s.name;
       li.querySelector("button")!.addEventListener("click", () => {
         console.log(`[ui] join click: ${s.name}`);
@@ -121,7 +121,7 @@ function showStation(state: StationStateMsg): void {
 
 function renderListeners(members: string[]): void {
   const n = members.length;
-  listenersEl.textContent = n === 1 ? "akele sun rahe ho — 1 log" : `sab sun rahe hain — ${n} log`;
+  listenersEl.textContent = n === 1 ? "abhi akele ho — 1 log" : `${n} log door se sun rahe hain`;
 }
 
 function logEvent(text: string, kind: "join" | "leave" | "info"): void {
@@ -143,7 +143,7 @@ function fmtMs(ms: number, tenths = false): string {
 // ── Socket events ──────────────────────────────────────────────────────────
 
 socket.on("hello", ({ stations }) => {
-  connStatusEl.textContent = `station chalu hai · aap ${socket.clientId} ho`;
+  connStatusEl.textContent = `PNR ${socket.clientId} · coach SL · status: sun rahe hain`;
   fillTrackSelects();
   renderStations(stations);
   // Shareable station links: /#/s/<name> tunes straight into that station.
@@ -163,7 +163,7 @@ socket.on("synced", ({ offsetMs, rttMs }) => {
 socket.on("station-state", (state) => {
   currentState = state;
   // Join complete — clear any "resyncing…" status left by the reconnect path.
-  connStatusEl.textContent = `station chalu hai · aap ${socket.clientId} ho`;
+  connStatusEl.textContent = `PNR ${socket.clientId} · coach SL · status: sun rahe hain`;
   showStation(state);
   const track = socket.catalog.find((t) => t.id === state.trackId);
   if (!track) return;
@@ -177,13 +177,13 @@ socket.on("station-state", (state) => {
 socket.on("member-joined", ({ clientId, members }) => {
   renderListeners(members);
   if (currentState) currentState.members = members;
-  logEvent(`${clientId} aa gaya adda pe`, "join");
+  logEvent(`${clientId} chadh gaya`, "join");
 });
 
 socket.on("member-left", ({ clientId, members }) => {
   renderListeners(members);
   if (currentState) currentState.members = members;
-  logEvent(`${clientId} nikal gaya`, "leave");
+  logEvent(`${clientId} utar gaya`, "leave");
 });
 
 socket.on("error", ({ message }) => logEvent(message, "info"));

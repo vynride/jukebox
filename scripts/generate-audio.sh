@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Synthesize six original instrumental loops for Sur Adda with ffmpeg.
+# Synthesize six original instrumental loops for Ghar Se Door with ffmpeg.
 # Everything is generated from pure sine/noise math — no samples, no
 # copyrighted material. Output: mono MP3, ~24-32s, well under 1 MB each.
 set -euo pipefail

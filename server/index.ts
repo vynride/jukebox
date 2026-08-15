@@ -1,5 +1,5 @@
 /**
- * Sur Adda server — one Node process that:
+ * Ghar Se Door server — one Node process that:
  *   1. serves the built client (dist/) plus the gitignored media/ drop-in dir
  *   2. owns every station's state and the authoritative clock
  *   3. speaks the ws JSON protocol (see README "Sync design")
@@ -156,16 +156,17 @@ function broadcastLobby(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Seeded stations — created through the normal createStation() path at boot,
-// exactly as if five users had typed these names into the create form.
+// Seeded stations — the stops on the way out of your hometown. Created
+// through the normal createStation() path at boot, exactly as if five users
+// had typed these names into the create form.
 // ---------------------------------------------------------------------------
 
 function seedStations(tracks: Track[]): void {
   const pick = (id: string) => tracks.find((t) => t.id === id)?.id ?? tracks[0]?.id ?? "";
-  createStation("Deluxe Hair Art", "warm", pick("bombay-90s-groove"));
-  createStation("NH-44 Night Run", "warm-night", pick("highway-dhun"));
-  createStation("Cutting Chai Tapri", "warm", pick("tapri-tabla"));
-  createStation("Night Bus to Chandigarh", "moody", pick("night-bus-riff"));
+  createStation("Platform 1 Chai", "warm", pick("tapri-tabla")); // the last cup before boarding
+  createStation("Kota Express", "warm", pick("bombay-90s-groove")); // the coaching train
+  createStation("NH-44 Night Run", "warm-night", pick("highway-dhun")); // overnight bus back to the city
+  createStation("Hostel Room 204", "moody", pick("night-bus-riff")); // first night away, phone speaker
   createStation("Shillong Bedroom Tapes", "moody", pick("bedroom-tape-loop"));
 }
 
@@ -375,7 +376,7 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Sur Adda chalu hai → http://localhost:${PORT}  (ws on /ws)`);
+  console.log(`Ghar Se Door chalu hai → http://localhost:${PORT}  (ws on /ws)`);
   if (!existsSync(DIST_DIR)) {
     console.log(`note: dist/ missing — run \`npm run build\` first (or use \`npm run dev\` for HMR)`);
   }
