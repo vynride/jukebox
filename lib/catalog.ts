@@ -43,3 +43,21 @@ export function randomTrackId(tracks: readonly TrackLike[], random: () => number
   const index = Math.min(tracks.length - 1, Math.floor(random() * tracks.length));
   return tracks[index]!.id;
 }
+
+/**
+ * What a station moves to when its track finishes: another one at random,
+ * never the one that just played.
+ *
+ * With a single-track catalog there is nothing to move to, so the station
+ * stays where it is and keeps looping — better than a jarring restart.
+ */
+export function nextTrackId(
+  tracks: readonly TrackLike[],
+  currentId: string,
+  random: () => number = Math.random
+): string {
+  if (tracks.length === 0) return "";
+  const others = tracks.filter((t) => t.id !== currentId);
+  if (others.length === 0) return currentId;
+  return randomTrackId(others, random);
+}

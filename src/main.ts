@@ -350,6 +350,17 @@ socket.on("station-state", (state) => {
   // startedAtServerMs and the measured clock offset (socket.serverNow).
   void player
     .playStation(state, track.src, () => socket.serverNow())
+    .then(() => {
+      // Decoding is the only place a track's length becomes known, so this is
+      // where the server hears it and can time the move to the next track.
+      // Guarded on the station-state we were called for still being current:
+      // a slow decode must not report a stale track's length against a newer
+      // anchor. The server checks the same thing, so this is belt and braces.
+      const duration = player.durationMs();
+      if (duration && currentState?.trackId === state.trackId) {
+        socket.reportTrackDuration(state.trackId, duration);
+      }
+    })
     .catch((err) => logEvent(`audio error: ${err.message}`, "info"));
 });
 

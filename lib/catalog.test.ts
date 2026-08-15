@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { preferCassettes, randomTrackId, RANDOM_TRACK_ID } from "./catalog";
+import { nextTrackId, preferCassettes, randomTrackId, RANDOM_TRACK_ID } from "./catalog";
 
 const committed = (id: string) => ({ id, kind: "committed" as const });
 const cassette = (id: string) => ({ id, kind: "cassette" as const });
@@ -49,5 +49,34 @@ describe("RANDOM_TRACK_ID", () => {
     // Real ids come from filenames, which cannot contain the leading marker.
     expect(RANDOM_TRACK_ID.startsWith("__")).toBe(true);
     expect(randomTrackId([{ id: RANDOM_TRACK_ID, kind: "cassette" }], () => 0)).toBe(RANDOM_TRACK_ID);
+  });
+});
+
+describe("nextTrackId", () => {
+  it("never hands back the track that just finished", () => {
+    const tracks = [cassette("a"), cassette("b"), cassette("c")];
+    for (const roll of [0, 0.34, 0.5, 0.9, 0.99]) {
+      expect(nextTrackId(tracks, "b", () => roll)).not.toBe("b");
+    }
+  });
+
+  it("draws from the remaining tracks in order", () => {
+    const tracks = [cassette("a"), cassette("b"), cassette("c")];
+    // with "a" excluded the pool is [b, c]
+    expect(nextTrackId(tracks, "a", () => 0)).toBe("b");
+    expect(nextTrackId(tracks, "a", () => 0.99)).toBe("c");
+  });
+
+  it("stays on the only track there is, rather than returning nothing", () => {
+    expect(nextTrackId([cassette("solo")], "solo", () => 0)).toBe("solo");
+  });
+
+  it("still picks when the current track is not in the catalog", () => {
+    const tracks = [cassette("a"), cassette("b")];
+    expect(["a", "b"]).toContain(nextTrackId(tracks, "gone", () => 0.5));
+  });
+
+  it("returns an empty id for an empty catalog", () => {
+    expect(nextTrackId([], "anything", () => 0)).toBe("");
   });
 });

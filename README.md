@@ -173,6 +173,22 @@ me* leads the track picker and is the default — pin a track there only when
 you want that exact one. The server treats any track id it does not recognise
 as a roll, so the sentinel needs no special case.
 
+**Stations keep moving.** When a track finishes, the station moves to another
+one at random — never the one that just played. The **server** decides and
+broadcasts, because every listener has to land on the same next track at the
+same instant; clients only report how long a track runs, which they learn by
+decoding it. The move is timed to the end of the loop currently playing rather
+than to `startedAt + duration`, so a station nobody has joined for an hour does
+not yank the track out from under whoever just arrived — a late joiner still
+lands mid-track and stays there. An empty station goes dormant instead of
+shuffling to itself for ever, and picks up again when someone joins. A
+one-track catalog simply loops, as before.
+
+Decoded audio is capped at three tracks (`src/track-cache.ts`). `decodeAudio-
+Data` expands a file into float32 PCM, so a four-minute stereo track is about
+92 MB in memory — fine for the short committed loops, ruinous for an evening
+of full songs. The track on the deck is never evicted.
+
 ## Verifying the sync yourself
 
 - **Two windows, one station:** join the same station in two browser windows;

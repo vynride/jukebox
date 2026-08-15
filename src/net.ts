@@ -147,6 +147,18 @@ export class SyncedSocket {
     this.send({ type: "change-track", trackId });
   }
 
+  /**
+   * Tell the server how long the track we just decoded runs.
+   *
+   * The server owns the move to the next track — every listener has to land
+   * on the same one at the same instant — but it cannot know a file's length
+   * without parsing media. We already decoded it, so we say. The server takes
+   * the first report per track and ignores the rest.
+   */
+  reportTrackDuration(trackId: string, durationMs: number): void {
+    this.send({ type: "track-duration", trackId, durationMs });
+  }
+
   // -- clock offset sampling ------------------------------------------------
 
   private beginOffsetSampling(): void {

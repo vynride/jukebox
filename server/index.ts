@@ -17,7 +17,10 @@ import { WebSocketServer, WebSocket } from "ws";
 import { slugify } from "../lib/station-slug";
 // Catalog rules (your music wins; stations start somewhere random) live in
 // lib/ so they are testable without a filesystem.
-import { preferCassettes, randomTrackId } from "../lib/catalog";
+import { nextTrackId, preferCassettes, randomTrackId } from "../lib/catalog";
+// The same loop maths the client schedules playback with, so the server's
+// advance lands on exactly the boundary the clients are already looping at.
+import { elapsedAt, loopPosition } from "../lib/sync/clock";
 
 const PORT = Number(process.env.PORT ?? 4600);
 const ROOT = resolve(import.meta.dirname, "..");
@@ -93,6 +96,15 @@ interface Station {
   /** Server-clock ms when the current track started — the sync anchor. */
   startedAtServerMs: number;
   members: Map<string, WebSocket>;
+  /**
+   * How long the current track runs, as reported by the first client to
+   * decode it. Null until someone says. The server cannot read this itself
+   * without pulling in a media parser, and every client decodes the same
+   * bytes, so the client is the cheapest honest source.
+   */
+  durationMs: number | null;
+  /** Pending move to the next track, arming at the end of the current loop. */
+  advanceTimer: ReturnType<typeof setTimeout> | null;
 }
 
 /** Per-station state, keyed by the user-supplied name (slugified). */
@@ -113,7 +125,9 @@ function createStation(name: string, vibe: Vibe, trackId: string): Station {
     // born. Every client, present or future, derives its playback position
     // from this one timestamp.
     startedAtServerMs: Date.now(),
-    members: new Map()
+    members: new Map(),
+    durationMs: null,
+    advanceTimer: null
   };
   stations.set(id, station);
   console.log(`[station] created "${name}" (${id}) · vibe=${vibe} · track=${trackId}`);
@@ -170,6 +184,67 @@ function seedStations(tracks: Track[]): void {
   createStation("Kota Express", "moody", roll()); // the coaching train, leaving at dusk
   createStation("NH-44 Night Run", "warm-night", roll()); // overnight bus back to the city
   createStation("Hostel Room 204", "warm", roll()); // first night away, rain on the window
+}
+
+// ---------------------------------------------------------------------------
+// Auto-advance: a station moves on when its track finishes.
+//
+// The SERVER decides, never the client. Every listener has to land on the
+// same next track at the same instant, and clients each rolling their own
+// would scatter a room across the catalog. Clients only report how long the
+// track is; this file owns the choice and the timing.
+// ---------------------------------------------------------------------------
+
+/** Bounds on a client-reported duration. Outside these it is not a track. */
+const MIN_DURATION_MS = 1_000;
+const MAX_DURATION_MS = 30 * 60_000;
+
+function clearAdvance(s: Station): void {
+  if (s.advanceTimer !== null) {
+    clearTimeout(s.advanceTimer);
+    s.advanceTimer = null;
+  }
+}
+
+/**
+ * Arm the move for the end of the loop currently playing.
+ *
+ * Deliberately NOT `startedAt + duration`: a station nobody joined for an
+ * hour is many loops past that, and firing immediately would yank the track
+ * out from under whoever just arrived — the late joiner is supposed to land
+ * mid-track and stay there. Taking the position within the current loop and
+ * waiting out its remainder lands on a boundary where every client's
+ * `loop = true` has just wrapped to zero, so the change is seamless.
+ */
+function scheduleAdvance(s: Station): void {
+  clearAdvance(s);
+  if (s.durationMs === null) return;
+  // Nothing to move to: one track (or none) means the station simply loops.
+  if (scanTracks().length < 2) return;
+  const position = loopPosition(elapsedAt(s.startedAtServerMs, Date.now()), s.durationMs);
+  s.advanceTimer = setTimeout(() => advanceStation(s), s.durationMs - position);
+}
+
+function advanceStation(s: Station): void {
+  s.advanceTimer = null;
+  // An empty room does not need shuffling for ever. Go dormant; the next
+  // client to join decodes the track, reports its length, and this restarts.
+  if (s.members.size === 0) {
+    s.durationMs = null;
+    return;
+  }
+  const next = nextTrackId(scanTracks(), s.trackId);
+  if (!next || next === s.trackId) {
+    s.durationMs = null; // catalog shrank under us; wait to be told again
+    return;
+  }
+  s.trackId = next;
+  // A new track is a new timeline: every client reschedules from this anchor.
+  s.startedAtServerMs = Date.now();
+  s.durationMs = null; // unknown until a client decodes the new one
+  console.log(`[track] station ${s.id} advanced to ${next}`);
+  broadcast(s, stationState(s, "track-change"));
+  broadcastLobby();
 }
 
 // ---------------------------------------------------------------------------
@@ -287,9 +362,32 @@ wss.on("connection", (ws) => {
         // New track ⇒ new timeline anchor, broadcast to every member so all
         // clients rescheduled from the same instant.
         station.startedAtServerMs = Date.now();
+        // A hand-picked track cancels the pending auto-advance: its length is
+        // not known yet, and the old timer belongs to a track that is gone.
+        clearAdvance(station);
+        station.durationMs = null;
         console.log(`[track] station ${station.id} now playing ${track.id}`);
         broadcast(station, stationState(station, "track-change"));
         broadcastLobby();
+        break;
+      }
+
+      // A client finished decoding and is telling us how long the track runs.
+      // This is what lets the server time the move to the next one.
+      case "track-duration": {
+        if (!ctx.stationId) return;
+        const station = stations.get(ctx.stationId);
+        if (!station) return;
+        // Only a report about the track actually on the deck counts. A client
+        // that was still decoding the previous one must not arm a timer
+        // against the new anchor.
+        if (String(msg.trackId ?? "") !== station.trackId) return;
+        // First report wins; the rest would only re-arm the same timer.
+        if (station.durationMs !== null) return;
+        const reported = Number(msg.durationMs);
+        if (!Number.isFinite(reported) || reported < MIN_DURATION_MS || reported > MAX_DURATION_MS) return;
+        station.durationMs = reported;
+        scheduleAdvance(station);
         break;
       }
     }
