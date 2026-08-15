@@ -420,6 +420,13 @@ const MIME: Record<string, string> = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  // The illustrations, and the link-preview card. Browsers sniff a
+  // background-image regardless of type, which is why their absence went
+  // unnoticed, but link scrapers read the content-type and skip anything
+  // that is not declared an image.
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".json": "application/json",
   ".woff2": "font/woff2",
