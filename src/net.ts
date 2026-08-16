@@ -22,6 +22,12 @@ export interface StationSummary {
   listeners: number;
 }
 
+/** One listener in a station's roster: the id is identity, the name is read. */
+export interface Member {
+  id: string;
+  name: string;
+}
+
 export interface StationStateMsg {
   type: "station-state" | "track-change";
   stationId: string;
@@ -31,7 +37,7 @@ export interface StationStateMsg {
   /** Server-clock timestamp the current track started at — the sync anchor. */
   startedAtServerMs: number;
   serverNow: number;
-  members: string[];
+  members: Member[];
 }
 
 type Events = {
@@ -39,8 +45,10 @@ type Events = {
   hello: { clientId: string; catalog: Track[]; stations: StationSummary[] };
   stations: StationSummary[];
   "station-state": StationStateMsg;
-  "member-joined": { clientId: string; members: string[] };
-  "member-left": { clientId: string; members: string[] };
+  "member-joined": { clientId: string; members: Member[] };
+  "member-left": { clientId: string; members: Member[] };
+  /** The roster changed without anyone arriving or leaving — a rename. */
+  roster: { members: Member[] };
   error: { message: string };
   status: string;
 };
@@ -68,6 +76,9 @@ export class SyncedSocket {
 
   /** The station we want to be in — survives reconnects. */
   desiredStation: string | null = null;
+
+  /** What this listener is called. Survives reconnects, same as the station. */
+  private listenerName: string | null = null;
 
   /** A create requested before offset sampling finished; sent post-sync. */
   private pendingCreate: { name: string; vibe: string; trackId: string } | null = null;
@@ -118,6 +129,10 @@ export class SyncedSocket {
       this.refreshOnly = false;
       // Step 1 of every connection: measure the clock offset BEFORE any
       // playback decisions. Reconnects re-run this too.
+      // Say who we are before anything else, so the roster is right the
+      // moment we land in a station — and again after every reconnect, since
+      // the server drops the name with the old socket.
+      if (this.listenerName) this.send({ type: "set-name", name: this.listenerName });
       this.beginOffsetSampling();
       this.startKeepalive();
     });
@@ -197,6 +212,17 @@ export class SyncedSocket {
 
   changeTrack(trackId: string): void {
     this.send({ type: "change-track", trackId });
+  }
+
+  /**
+   * Set what this listener is called, now and on every future reconnect.
+   *
+   * Sent without waiting for the clock sync: a name is not a scheduling
+   * decision, and the roster should be right from the first frame.
+   */
+  setName(name: string): void {
+    this.listenerName = name;
+    this.send({ type: "set-name", name });
   }
 
   /**
@@ -293,6 +319,9 @@ export class SyncedSocket {
         break;
       case "member-left":
         this.emit("member-left", msg);
+        break;
+      case "roster":
+        this.emit("roster", msg);
         break;
       case "error":
         this.emit("error", msg);

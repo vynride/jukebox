@@ -18,6 +18,9 @@ import { slugify } from "../lib/station-slug";
 // Catalog rules (your music wins; stations start somewhere random) live in
 // lib/ so they are testable without a filesystem.
 import { nextTrackId, preferCassettes, randomTrackId } from "../lib/catalog";
+// Listener names are sanitised HERE as well as on the client: the client is
+// where a name is typed, but it is not where it can be trusted.
+import { sanitizeName } from "../lib/listener-name";
 // The same loop maths the client schedules playback with, so the server's
 // advance lands on exactly the boundary the clients are already looping at.
 import { elapsedAt, loopPosition } from "../lib/sync/clock";
@@ -158,7 +161,7 @@ function stationState(s: Station, type: "station-state" | "track-change" = "stat
     trackId: s.trackId,
     startedAtServerMs: s.startedAtServerMs,
     serverNow: Date.now(),
-    members: [...s.members.keys()]
+    members: memberList(s)
   };
 }
 
@@ -266,6 +269,20 @@ interface ClientCtx {
   stationId: string | null;
 }
 
+/**
+ * What each connected listener is called, keyed by client id.
+ *
+ * Kept beside the stations rather than inside them because a name belongs to
+ * a person, not to a room: carry it from station to station, and drop it when
+ * they disconnect. The id stays the identity — this is only what people read.
+ */
+const listenerNames = new Map<string, string>();
+
+/** The roster a client renders: ids paired with names, names falling back. */
+function memberList(s: Station): { id: string; name: string }[] {
+  return [...s.members.keys()].map((id) => ({ id, name: listenerNames.get(id) ?? id }));
+}
+
 function joinStation(ctx: ClientCtx, ws: WebSocket, name: string): void {
   // Joining uses the same arbitrary-name → slug lookup as creation; a join
   // for a name that doesn't exist yet simply fails politely (client offers
@@ -284,7 +301,7 @@ function joinStation(ctx: ClientCtx, ws: WebSocket, name: string): void {
   // The joiner gets the full station state — including startedAtServerMs,
   // from which it computes its non-zero mid-track elapsed position.
   ws.send(JSON.stringify(stationState(station)));
-  broadcast(station, { type: "member-joined", clientId: ctx.id, members: [...station.members.keys()] });
+  broadcast(station, { type: "member-joined", clientId: ctx.id, members: memberList(station) });
   broadcastLobby();
 }
 
@@ -300,7 +317,7 @@ function leaveStation(ctx: ClientCtx, ws: WebSocket): void {
   // The station itself keeps playing: its startedAtServerMs is untouched by
   // members coming or going, so a dropped client resyncs into a timeline
   // that never stopped.
-  broadcast(station, { type: "member-left", clientId: ctx.id, members: [...station.members.keys()] });
+  broadcast(station, { type: "member-left", clientId: ctx.id, members: memberList(station) });
   broadcastLobby();
 }
 
@@ -326,6 +343,20 @@ wss.on("connection", (ws) => {
       return;
     }
     switch (msg.type) {
+      // What this listener is called. Sent once as soon as the socket opens,
+      // and again whenever they rename themselves. Sanitised here regardless
+      // of what the client did with it, then broadcast so the station's
+      // roster updates live for everyone already in the room.
+      case "set-name": {
+        const cleaned = sanitizeName(String(msg.name ?? ""));
+        if (!cleaned) return; // nothing usable; keep whatever they had
+        if (listenerNames.get(ctx.id) === cleaned) return;
+        listenerNames.set(ctx.id, cleaned);
+        const station = ctx.stationId ? stations.get(ctx.stationId) : null;
+        if (station) broadcast(station, { type: "roster", members: memberList(station) });
+        break;
+      }
+
       case "ping":
         // NTP-style clock sampling: echo the client's t0 back untouched and
         // stamp the server clock. The client turns (t0, serverNow, t1) into
@@ -407,6 +438,8 @@ wss.on("connection", (ws) => {
     // listener count updates.
     console.log(`[disconnect] client ${ctx.id}`);
     leaveStation(ctx, ws);
+    // The name belongs to the connection; a new one gets a fresh id anyway.
+    listenerNames.delete(ctx.id);
   });
 });
 

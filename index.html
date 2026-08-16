@@ -82,7 +82,11 @@
             <span class="ticker-sep">/</span>
             <span id="duration" class="ticker-dur">0:00</span>
             <span id="listeners" class="listeners">1 listening</span>
+            <span id="sync-readout" class="sync-readout" title="measured clock offset and round-trip to the server"></span>
           </p>
+          <!-- Live roster. Names come from the server on every join, leave and
+               rename, so this is real membership, not a decorative count. -->
+          <p id="roster" class="roster" aria-live="polite"></p>
           <p class="station-actions">
             <span class="changer">
               <span class="changer-label" id="track-select-label">track</span>
@@ -98,6 +102,20 @@
       <section id="lobby" class="lobby">
         <div class="lobby-panel overlay">
           <div class="lobby-col">
+            <!-- Shown once, then remembered. The second line is the point: the
+                 sync is invisible until you have two windows open. -->
+            <div id="intro" class="intro" hidden>
+              <p class="intro-lead">
+                Every station plays one track, and everyone tuned in hears the
+                <strong>same moment of it at the same instant</strong> — not the same
+                playlist, the same second.
+              </p>
+              <p class="intro-try">
+                Open a station, then open this page in a second window and join it too.
+                The counters under the name will tick together.
+              </p>
+              <button id="intro-dismiss" class="intro-dismiss" type="button">got it</button>
+            </div>
             <p class="rulehead">stations playing now</p>
             <ul id="station-list" class="lineup"></ul>
           </div>
@@ -142,6 +160,9 @@
 
     <footer class="footer">
       <span id="conn-status" class="conn-status">connecting…</span>
+      <span class="you">you are
+        <button id="name-btn" class="name-btn" type="button" title="click to rename yourself">…</button>
+      </span>
     </footer>
   </body>
 </html>

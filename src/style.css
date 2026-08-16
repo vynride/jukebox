@@ -262,7 +262,10 @@ body::before {
   .create-panel,
   .event,
   .listeners.pulse,
-  .dd-list {
+  .dd-list,
+  .who,
+  .intro,
+  .sync-readout.tick {
     animation: none;
   }
 
@@ -1178,6 +1181,149 @@ body.in-create .lobby {
     align-self: stretch;
     text-align: center;
   }
+}
+
+/* ── who is here, and how well we agree on the time ────────────────────────
+
+   Two things the app always knew and never said. Membership was a count and
+   the measured clock offset went to the console; both are now on the page,
+   because sync you cannot see reads as weaker than sync you can.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  margin-top: 0.5rem;
+  max-width: 34rem;
+}
+
+.roster:empty {
+  display: none;
+}
+
+.who {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--paper-soft);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  padding-bottom: 0.12em;
+  animation: rise-in 0.35s ease both;
+}
+
+/* your own name, marked the way the selected option is */
+.who-you {
+  color: var(--paper);
+  border-bottom: 1.5px solid var(--accent);
+}
+
+.sync-readout {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--paper-soft);
+  white-space: nowrap;
+}
+
+.sync-readout:empty {
+  display: none;
+}
+
+/* a breath of accent each time the offset is re-measured, so the number is
+   visibly alive rather than frozen from page load */
+.sync-readout.tick {
+  animation: sync-tick 1.1s ease;
+}
+
+@keyframes sync-tick {
+  0%,
+  40% {
+    color: var(--accent);
+  }
+}
+
+/* ── first run: the one thing nobody discovers on their own ─────────────── */
+
+.intro {
+  border-left: 2px solid var(--accent);
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  margin-bottom: 1.4rem;
+  max-width: 34rem;
+  animation: rise-in 0.5s ease both;
+}
+
+.intro[hidden] {
+  display: none;
+}
+
+.intro-lead {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--paper);
+}
+
+.intro-lead strong {
+  font-weight: 400;
+  border-bottom: 1.5px solid var(--accent);
+}
+
+.intro-try {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--paper-soft);
+  margin-top: 0.55rem;
+}
+
+.intro-dismiss {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--paper-soft);
+  background: none;
+  border: 0;
+  padding: 0.5rem 0 0;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.intro-dismiss:hover,
+.intro-dismiss:focus-visible {
+  color: var(--accent);
+}
+
+/* ── the footer's name, which is also the rename control ───────────────── */
+
+.you {
+  margin-left: 0.9rem;
+  color: var(--paper-soft);
+}
+
+.name-btn,
+.name-input {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--paper);
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--rule);
+  padding: 0 0.1rem;
+  cursor: pointer;
+}
+
+.name-btn:hover,
+.name-btn:focus-visible {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.name-input {
+  cursor: text;
+  border-bottom-style: solid;
+  border-bottom-color: var(--accent);
+  outline: none;
+  width: 9rem;
 }
 
 /* ── join/leave notes: a faint margin scribble above the footer ────────── */

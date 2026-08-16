@@ -9,6 +9,8 @@ import { splitWordmark } from "./wordmark";
 import { Tick } from "./tick";
 import { slugify } from "../lib/station-slug";
 import { RANDOM_TRACK_ID } from "../lib/catalog";
+import { generateName, sanitizeName } from "../lib/listener-name";
+import type { Member } from "./net";
 
 // ── Service worker: hand-written, lives at public/sw.js, committed. ────────
 if ("serviceWorker" in navigator) {
@@ -39,6 +41,10 @@ const durationEl = $("duration");
 const tapeProgressEl = $("tape-progress");
 const listenersEl = $("listeners");
 const trackSelect = $<HTMLSelectElement>("track-select");
+const rosterEl = $("roster");
+const syncReadoutEl = $("sync-readout");
+const nameBtn = $<HTMLButtonElement>("name-btn");
+const introEl = $("intro");
 const eventLogEl = $("event-log");
 const connStatusEl = $("conn-status");
 const wallClockEl = $("wall-clock");
@@ -293,9 +299,57 @@ function showStation(state: StationStateMsg): void {
   renderListeners(state.members);
 }
 
-function renderListeners(members: string[]): void {
+/**
+ * The room, as people rather than a number.
+ *
+ * The count line stays — it is the quickest read — but the names underneath
+ * are what make a station feel occupied. Yours is marked, because the first
+ * thing anyone looks for in a list of names is their own.
+ */
+function renderListeners(members: Member[]): void {
   const n = members.length;
   listenersEl.textContent = n === 1 ? "1 listening, just you" : `${n} listening`;
+
+  rosterEl.replaceChildren(
+    ...members.map((m) => {
+      const chip = document.createElement("span");
+      chip.className = m.id === socket.clientId ? "who who-you" : "who";
+      chip.textContent = m.name;
+      return chip;
+    })
+  );
+}
+
+/** The name in the footer, and the one the socket carries. */
+function setListenerName(name: string): void {
+  const clean = sanitizeName(name) || generateName();
+  localStorage.setItem("gsd-name", clean);
+  nameBtn.textContent = clean;
+  socket.setName(clean);
+}
+
+/** Click the footer name to rename yourself; Enter or blur commits it. */
+function beginRename(): void {
+  const input = document.createElement("input");
+  input.className = "name-input";
+  input.value = nameBtn.textContent ?? "";
+  input.maxLength = 24;
+  let done = false;
+  const commit = (keep: boolean) => {
+    if (done) return;
+    done = true;
+    input.replaceWith(nameBtn);
+    if (keep) setListenerName(input.value);
+    nameBtn.focus();
+  };
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") commit(true);
+    if (ev.key === "Escape") commit(false);
+  });
+  input.addEventListener("blur", () => commit(true));
+  nameBtn.replaceWith(input);
+  input.focus();
+  input.select();
 }
 
 function logEvent(text: string, kind: "join" | "leave" | "info"): void {
@@ -317,7 +371,7 @@ function fmtMs(ms: number, tenths = false): string {
 // ── Socket events ──────────────────────────────────────────────────────────
 
 socket.on("hello", ({ stations }) => {
-  connStatusEl.textContent = `connected · you are ${socket.clientId}`;
+  connStatusEl.textContent = "connected";
   fillTrackSelects();
   renderStations(stations);
   // Shareable station links: /s/<slug> tunes straight into that station. The
@@ -337,6 +391,13 @@ socket.on("stations", (stations) => renderStations(stations));
 // it is not the user's business, so it goes to the console, not the page.
 socket.on("synced", ({ offsetMs, rttMs }) => {
   console.log(`[sync] offset ${offsetMs.toFixed(0)}ms · best rtt ${rttMs.toFixed(0)}ms`);
+  // Shown, not hidden. The sync is the whole app, and a number you can watch
+  // re-measure is the difference between believing it and taking it on faith.
+  // The keepalive re-runs this every 45s, so it visibly stays alive.
+  syncReadoutEl.textContent = `in sync · ${offsetMs >= 0 ? "+" : ""}${offsetMs.toFixed(0)}ms · rtt ${rttMs.toFixed(0)}ms`;
+  syncReadoutEl.classList.remove("tick");
+  void syncReadoutEl.offsetWidth;
+  syncReadoutEl.classList.add("tick");
 });
 
 socket.on("station-state", (state) => {
@@ -367,14 +428,29 @@ socket.on("station-state", (state) => {
 socket.on("member-joined", ({ clientId, members }) => {
   renderListeners(members);
   if (currentState) currentState.members = members;
-  logEvent(`${clientId} joined`, "join");
+  // The server tells the whole station, including the person who just walked
+  // in — and "Window Seat joined" about yourself reads like a glitch. You are
+  // already told you arrived by the station appearing around you.
+  if (clientId === socket.clientId) return;
+  logEvent(`${nameOf(members, clientId)} joined`, "join");
 });
 
 socket.on("member-left", ({ clientId, members }) => {
   renderListeners(members);
   if (currentState) currentState.members = members;
-  logEvent(`${clientId} left`, "leave");
+  // The leaver is already out of the list, so fall back to their id.
+  logEvent(`${nameOf(members, clientId)} left`, "leave");
 });
+
+// A rename: nobody came or went, but the roster reads differently now.
+socket.on("roster", ({ members }) => {
+  renderListeners(members);
+  if (currentState) currentState.members = members;
+});
+
+function nameOf(members: Member[], id: string): string {
+  return members.find((m) => m.id === id)?.name ?? id;
+}
 
 // Someone arriving or leaving gives the count one quiet pulse, so a change in
 // the room is felt without anything jumping.
@@ -419,7 +495,7 @@ function leaveToLobby(): void {
   showLobby();
   // back in the lobby: drop the station's margin notes and its footer line
   eventLogEl.replaceChildren();
-  connStatusEl.textContent = `connected · you are ${socket.clientId}`;
+  connStatusEl.textContent = "connected";
 }
 
 $("leave-btn").addEventListener("click", leaveToLobby);
@@ -470,6 +546,21 @@ setInterval(() => {
 // Browsers only let audio start after a user gesture; any tap anywhere
 // counts, so a shared-link visitor just taps once and is in sync.
 document.addEventListener("pointerdown", unlockAudio);
+
+// ── Identity and first-run ─────────────────────────────────────────────────
+
+// You arrive already called something. No prompt, no account — a name is
+// generated on first visit and remembered, and renaming is one click.
+setListenerName(localStorage.getItem("gsd-name") ?? generateName());
+nameBtn.addEventListener("click", beginRename);
+
+// The intro earns its place exactly once: the sync is invisible until you
+// have opened a second window, and nobody discovers that on their own.
+if (!localStorage.getItem("gsd-intro-seen")) introEl.hidden = false;
+$("intro-dismiss").addEventListener("click", () => {
+  introEl.hidden = true;
+  localStorage.setItem("gsd-intro-seen", "1");
+});
 
 // Cold load straight onto /new renders the create view in place, same as
 // /s/<slug> renders the joined one.
