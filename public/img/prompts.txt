@@ -1,7 +1,8 @@
 GHAR SE DOOR — IMAGE PROMPTS (OPTION A)
 =======================================
 
-Four illustrations. Each block below is complete and self-contained: house
+Four illustrations (block 4 was rewritten on 2026-08-18 — see its note).
+Each block below is complete and self-contained: house
 style, scene, composition, and negatives are already merged in. Copy one whole
 block. Do not add anything.
 
@@ -110,8 +111,13 @@ glassy 3D render, no neon purple, no lens flare, no HDR sheen. 16:9.
 
 
 ---------------------------------------------------------------------------
-4. hostel-room.jpg             station: Hostel Room 204
+4. hostel-lamp.jpg             station: Hostel Room 204   (REPAINT, 2026-08-18)
 ---------------------------------------------------------------------------
+
+  Replaces hostel-room.jpg, which came out grimy: peeling plaster, damp
+  stains, a bare bulb. Same room, same first night — but this time the room
+  is clean, swept and warm, and the homesickness is in the objects brought
+  from home, not in squalor. Wired to the filename hostel-lamp.jpg.
 
 Hand-painted 90s Indian film-poster and Ghibli background-painting register.
 Visible brush and paper texture, slightly off-register colour like cheap
@@ -120,24 +126,36 @@ ornament, sun-bleached paint. Muted, filmic, never glossy. A faceless
 traveller may appear, always turned away, in silhouette or cropped, never a
 rendered face.
 
-Scene: a bare hostel room on the first night away from home. One iron cot with
-a thin mattress. A suitcase still shut on the floor. A plastic bucket and mug
-in the corner. One corner of an old poster peeling off the wall. A shirt hung
-on a nail. Rain streaking the window, with orange streetlight coming through
-it. The room is not unpacked yet.
+Scene: a small, tidy hostel room on the first night away from home. Smooth,
+freshly whitewashed walls, clean and plain. One iron cot made up neatly with a
+bright block-printed cotton bedsheet packed from home, a folded razai at its
+foot. A small wooden study table under the window with one warm desk lamp
+switched on — the only light in the room — a stack of new books, a steel
+tiffin and a glass of chai beside it. A steel trunk pushed under the cot. A
+cotton kurta hung on a single hook. The window is open on the night: soft
+drizzle, warm orange streetlight outside, a thin curtain lifting a little in
+the breeze. The traveller sits on the edge of the cot with their back to us,
+cropped at the shoulders, looking toward the window. Everything is swept and
+cared for; the room is quiet, warm and a little too tidy, the way a room is
+before it has been lived in.
 
 Composition: keep the top third of the frame quiet across the full width —
-plain dim wall and ceiling. Put the cot, the suitcase and the window in the
-lower two thirds. Type will be placed over the top.
+plain, softly lit wall and ceiling, no objects. Also keep the left third
+calm: wall only, the lamp's glow just reaching it. Put the cot, the table,
+the lamp and the window in the lower right two thirds. Type will be placed
+over the top left.
 
-Palette: ticket cream #f5ecd8, deep night #0b0e1a, streetlight amber #f0a23a,
-railway blue #1f4e8c, rust red #b8452b.
+Palette: ticket cream #f5ecd8, deep night #0b0e1a, lamp amber #f0a23a,
+railway blue #1f4e8c (the bedsheet print), rust red #b8452b.
 
-No text, no lettering, no signage copy, no watermark, no logo. No faces. No
-glassy 3D render, no neon purple, no lens flare, no HDR sheen. 16:9.
+No grime, no damp stains, no peeling paint, no cracked plaster, no dirt, no
+clutter on the floor, no bare bulb. No text, no lettering, no signage copy, no
+watermark, no logo. No faces. No glassy 3D render, no neon purple, no lens
+flare, no HDR sheen. 16:9.
 
   Keep distinct from rain-window.jpg, which is rain seen from a TRAIN window
-  seat. This one is rain seen from inside a still, empty room.
+  seat, and from the old hostel-room.jpg, which was bare and run-down. This
+  one is a still room, lamp-lit, neat, and warm.
 
 
 ---------------------------------------------------------------------------

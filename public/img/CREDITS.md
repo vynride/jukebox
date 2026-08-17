@@ -11,13 +11,15 @@ four from 2026-08-15 evening at 1672px. They are not upscaled to match —
 upscaling adds no detail and only costs bytes. MD5s pinned so the committed
 bytes are verifiable.
 
-**Current state (2026-08-18): one painting is in use.** `dusk-window.jpg` is
-the hero on the lobby, on `/new` and inside every station; nothing points at
-any other file here (except `og.jpg`, the link-preview card). The rest stay in
-the tree, unwired, and the "used for" column below records what each one was
-painted for so the per-scene art can be switched back on later: give each skin
-its own `--art` in `src/style.css` and restore `STATION_ART` in `src/main.ts`
-(see git history around this note).
+**Current state (2026-08-18).** `dusk-window.jpg` is the hero on the lobby,
+on `/new` and inside every station. On top of it, two stations wear their own
+layer (`STATION_ART` in `src/main.ts`): NH-44 Night Run wears `bus-night.jpg`,
+and Hostel Room 204 is wired to `hostel-lamp.jpg`, a repaint that has not been
+painted yet (prompt: block 4 of `prompts.txt`; the old `hostel-room.jpg` was
+too grimy and is unused). `og.jpg` is the link-preview card. Everything else
+below stays in the tree, unwired; the "used for" column records what each was
+painted for so it can be switched back on (one `--art` per skin in
+`src/style.css`, or an entry in `STATION_ART`).
 
 | file | scene | used for | md5 |
 |---|---|---|---|

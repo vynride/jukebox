@@ -8,12 +8,13 @@
    cross-fades, the wordmark becomes the station identity, and the station
    list and create form collapse out of the way.
 
-   Art: ONE painting, everywhere. dusk-window.jpg (the train window at dusk,
-   leaving town) is the hero on the lobby, on /new and inside every station,
-   whatever its vibe. The other paintings in public/img/ are kept on disk but
-   nothing points at them; per-station overlays (the old --station-art layer)
-   are switched off in src/main.ts as well. To bring the per-skin scenes back,
-   give each skin below its own --art again and re-enable STATION_ART.
+   Art: ONE hero painting, dusk-window.jpg (the train window at dusk, leaving
+   town), on the lobby, on /new and inside every station whatever its vibe.
+   A station may wear its own painting on top of it (--station-art, set per
+   station by STATION_ART in src/main.ts — the night bus for NH-44 Night Run,
+   a repaint for Hostel Room 204 once it lands). Nothing else in public/img/
+   is referenced. To bring per-vibe scenes back, give each skin its own --art
+   again.
 
    The dusk window's calm area is its left side, so the identity block sits at
    the left edge (`--face-inset: 0`) on every skin.
@@ -114,9 +115,10 @@ body::before {
   z-index: -1;
   background-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 70%, rgba(6, 8, 16, 0.5) 100%),
+    var(--station-art, none),
     var(--art);
-  background-size: auto, cover;
-  background-position: center, var(--art-pos);
+  background-size: auto, cover, cover;
+  background-position: center, var(--art-pos), var(--art-pos);
 }
 
 /* the outgoing illustration, held on top and faded out so a join reads as
