@@ -182,32 +182,6 @@ function routeSlug(): string | null {
   return location.pathname.match(STATION_ROUTE)?.[1] ?? null;
 }
 
-/**
- * One illustration per station, keyed by the same slug the URL uses. A file
- * that has not landed yet simply doesn't paint: the vibe's illustration sits
- * underneath it as the fallback layer, so a missing image is never a hole.
- */
-// Keyed by station SLUG (see lib/station-slug.ts). A key that no station
-// carries simply never paints, so an entry here is safe before its file
-// exists — and the file is safe before anyone makes that station.
-const STATION_ART: Record<string, string> = {
-  // the three the server seeds, so every station in a fresh lobby is distinct
-  "kota-express": "coach-aisle.jpg",
-  "nh-44-night-run": "dhaba-night.jpg",
-  "hostel-room-204": "hostel-room.jpg",
-  // named stations that reward anyone who makes them by hand
-  "platform-1-chai": "chai-tapri.jpg",
-  "shillong-bedroom-tapes": "hill-bedroom.jpg",
-  "deluxe-hair-art": "barber-shop.jpg",
-  "nh-44-truck-cab": "truck-cab.jpg"
-};
-
-function setStationArt(name: string | null): void {
-  const file = name ? STATION_ART[slugify(name)] : undefined;
-  if (file) document.body.style.setProperty("--station-art", `url("/img/${file}")`);
-  else document.body.style.removeProperty("--station-art");
-}
-
 /** Move to a path without navigating; repeat calls for the same path are no-ops. */
 function route(path: string): void {
   if (location.pathname === path) return;
@@ -228,21 +202,18 @@ if (legacyHash) {
  * transition: the outgoing illustration is painted on top of the new one and
  * faded away, and the body class drives the lobby/station layout in place.
  */
-function setSkin(next: string, stationName: string | null = null): void {
+function setSkin(next: string): void {
   const body = document.body;
-  if (body.className === next) {
-    setStationArt(stationName);
-    return;
-  }
-  // Copy the whole composited backdrop (per-station layer included) onto the
-  // fade layer, then swap skins and let it fade out over the new scene.
+  if (body.className === next) return;
+  // Copy the whole composited backdrop onto the fade layer, then swap skins
+  // and let it fade out over the new scene. (Every skin currently paints the
+  // same hero, so today this is a fade from the painting to itself; it stays
+  // so a per-skin scene can be reintroduced by CSS alone.)
   const outgoing = getComputedStyle(body, "::before");
   const image = outgoing.backgroundImage;
   const size = outgoing.backgroundSize;
   const position = outgoing.backgroundPosition;
-  // class and per-station layer change together, so nothing flashes between
   body.className = next;
-  setStationArt(stationName);
   if (!image || image === "none") return;
   artPrevEl.style.backgroundImage = image;
   artPrevEl.style.backgroundSize = size;
@@ -288,9 +259,9 @@ function showStation(state: StationStateMsg): void {
   // the document never does. Send /s/<slug> to a friend and they land here.
   showFace("station");
   route(stationPath(state.name));
-  // Per-station theming: the station's own illustration if it has one, its
-  // vibe's skin underneath either way.
-  setSkin(`skin-${state.vibe} in-station`, state.name);
+  // The vibe still names the skin (layout hooks); the painting is the same
+  // hero on every station.
+  setSkin(`skin-${state.vibe} in-station`);
   stationNameEl.textContent = state.name;
   const track = socket.catalog.find((t) => t.id === state.trackId);
   trackTitleEl.textContent = track?.title ?? state.trackId;

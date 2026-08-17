@@ -182,8 +182,8 @@ function broadcastLobby(): void {
 // ---------------------------------------------------------------------------
 // Seeded stations — the stops on the way out of your hometown. Created
 // through the normal createStation() path at boot, exactly as if three users
-// had typed these names into the create form. One per vibe, so no two
-// stations wear the same illustration (see public/img/CREDITS.md).
+// had typed these names into the create form. One per vibe. (They once each
+// had their own painting; see public/img/CREDITS.md for the current state.)
 // ---------------------------------------------------------------------------
 
 function seedStations(tracks: Track[]): void {

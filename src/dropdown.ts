@@ -31,7 +31,12 @@ export function enhanceSelect(select: HTMLSelectElement, tick: Tick): Dropdown {
   trigger.setAttribute("aria-expanded", "false");
   const labelledBy = select.getAttribute("aria-labelledby");
   if (labelledBy) trigger.setAttribute("aria-labelledby", labelledBy);
-  if (select.title) trigger.title = select.title;
+  // The value is drawn in its own span so it can be clipped to one line with
+  // an ellipsis: text-overflow needs a block, and the button is a flex row
+  // (label + chevron).
+  const label = document.createElement("span");
+  label.className = "dd-label";
+  trigger.append(label);
 
   const list = document.createElement("ul");
   // `overlay` is the page's one panel material — the list floats above the
@@ -55,7 +60,10 @@ export function enhanceSelect(select: HTMLSelectElement, tick: Tick): Dropdown {
 
   function paintTrigger(): void {
     const opt = select.selectedOptions[0];
-    trigger.textContent = opt ? opt.textContent : "—";
+    const text = opt ? (opt.textContent ?? "") : "—";
+    label.textContent = text;
+    // long titles are clipped on the trigger; hovering gives the whole thing
+    trigger.title = text;
   }
 
   function render(): void {
@@ -66,6 +74,7 @@ export function enhanceSelect(select: HTMLSelectElement, tick: Tick): Dropdown {
       li.id = `${listId}-${i}`;
       li.dataset.value = opt.value;
       li.textContent = opt.textContent;
+      li.title = opt.textContent ?? ""; // rows clip too; hover reads the rest
       li.setAttribute("aria-selected", String(opt.selected));
       // pointerenter (not bubbling) so a row ticks once as it is entered, and
       // a fast sweep ticks per row rather than per pixel

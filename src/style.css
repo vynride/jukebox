@@ -8,18 +8,15 @@
    cross-fades, the wordmark becomes the station identity, and the station
    list and create form collapse out of the way.
 
-   Image slots (public/img/), one distinct illustration each:
-     platform-night.jpg  skin-create     the night platform, sodium lamps
-     rain-window.jpg     skin-warm       window seat, rain, streetlights
-     bus-night.jpg       skin-warm-night the night bus, one light on
-     dusk-window.jpg     skin-moody      train window at dusk, leaving town
-                         + lobby         TEMPORARY: the lobby borrows this one
-                                         as its hero until the unpainted
-                                         scenes land, so it is the only
-                                         painting currently used twice
+   Art: ONE painting, everywhere. dusk-window.jpg (the train window at dusk,
+   leaving town) is the hero on the lobby, on /new and inside every station,
+   whatever its vibe. The other paintings in public/img/ are kept on disk but
+   nothing points at them; per-station overlays (the old --station-art layer)
+   are switched off in src/main.ts as well. To bring the per-skin scenes back,
+   give each skin below its own --art again and re-enable STATION_ART.
 
-   Each skin also sets where the identity block sits (`--face-inset`) so type
-   lands in that painting's calm area rather than across its subject.
+   The dusk window's calm area is its left side, so the identity block sits at
+   the left edge (`--face-inset: 0`) on every skin.
 
    Type: Anton for the wordmark and every station name (destination-board
    energy), lowercase mono for everything else. No cards, no pill buttons,
@@ -78,66 +75,12 @@
   --art-pos: center;
 }
 
-/* ── image slots: one illustration per screen, none shared ─────────────── */
+/* ── the art: one painting, and the accent tuned to its dusk sky ───────── */
 
-/* TEMPORARY: the lobby borrows the dusk window (Kota Express's painting)
-   as the hero while the remaining scenes are still to be painted. The accent
-   comes with it — each accent was tuned to its own illustration, and this one
-   belongs to the orange dusk sky. Point --art back at platform-night.jpg and
-   restore #f2c230 to put the night platform back. */
-body.skin-lobby {
+:root {
   --art: url("/img/dusk-window.jpg");
   --accent: #f7b733;
   --accent-ink: #1a1204;
-}
-
-body.skin-warm {
-  --art: url("/img/rain-window.jpg");
-  --accent: #f0a23a;
-  --accent-ink: #1a0f04;
-}
-
-body.skin-warm-night {
-  --art: url("/img/bus-night.jpg");
-  --accent: #ff7a3d;
-  --accent-ink: #1a0a04;
-}
-
-body.skin-moody {
-  --art: url("/img/dusk-window.jpg");
-  --accent: #f7b733;
-  --accent-ink: #1a1204;
-}
-
-/* /new gets its own scene. Until create-station.jpg lands, --station-art
-   simply fails to paint and the platform below it carries the view. */
-body.skin-create {
-  --station-art: url("/img/create-station.jpg");
-  --art: url("/img/platform-night.jpg");
-  --accent: #f2c230;
-  --accent-ink: #1a1404;
-}
-
-/* where type sits in each painting: the platform's open sky is centre-right,
-   the rain window's calm is the dark carriage wall on the right, the bus and
-   the dusk window are quiet down their left side. On the platform the crop is
-   pulled right as well, so the traveller stands clear to the left of the type
-   at every desktop width. The inset belongs to the PAINTING, not the screen —
-   so while the lobby is borrowing the dusk window it takes the dusk window's
-   left-hand placement, not the platform's. */
-@media (min-width: 900px) {
-  body.skin-create {
-    --face-inset: 47%;
-    --art-pos: 80% center;
-  }
-  body.skin-warm { --face-inset: 58%; }
-  body.skin-warm-night { --face-inset: 0%; }
-  body.skin-moody,
-  body.skin-lobby { --face-inset: 0%; }
-}
-
-@media (min-width: 1280px) {
-  body.skin-create { --face-inset: 58%; }
 }
 
 /* ── base ──────────────────────────────────────────────────────────────── */
@@ -171,10 +114,9 @@ body::before {
   z-index: -1;
   background-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 70%, rgba(6, 8, 16, 0.5) 100%),
-    var(--station-art, none),
     var(--art);
-  background-size: auto, cover, cover;
-  background-position: center, var(--art-pos), var(--art-pos);
+  background-size: auto, cover;
+  background-position: center, var(--art-pos);
 }
 
 /* the outgoing illustration, held on top and faded out so a join reads as
@@ -517,7 +459,9 @@ body::before {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--paper-soft);
+  flex: 1 1 14rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .changer select {
@@ -982,8 +926,19 @@ body.in-create .lobby {
   border-radius: 0;
   padding: 0.5rem 0.1rem;
   min-height: 44px;
+  min-width: 0;
   cursor: pointer;
   transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+/* the value, one line, clipped: a long title never wraps the trigger tall
+   (the whole string is on the button's tooltip and in the open list) */
+.dd-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* the chevron, drawn from borders so it takes the type's colour and can turn */
@@ -1020,12 +975,13 @@ body.in-create .lobby {
   z-index: 20;
   top: calc(100% + 0.3rem);
   left: 0;
+  /* exactly as wide as the trigger it drops from — never wider. Long titles
+     are clipped per row instead of stretching the list toward the far edge of
+     the page (which used to leave the page scrolling sideways). */
   right: 0;
-  min-width: max-content;
-  /* long track titles may reach past a half-width field; never past the page */
-  max-width: calc(100vw - 2 * var(--gutter));
-  max-height: 15rem;
+  max-height: min(15rem, 45vh);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   list-style: none;
   margin: 0;
@@ -1070,7 +1026,10 @@ body.in-create .lobby {
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
   padding: 0.62rem 0.9rem 0.62rem 1.4rem;
   cursor: pointer;
+  /* one line per row, ellipsis past the edge; the row's tooltip has the rest */
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
 }
 
@@ -1115,20 +1074,17 @@ body.in-create .lobby {
   background: var(--accent);
 }
 
-/* the station bar's changer is a smaller instrument than the create form's */
+/* the station bar's changer is a smaller instrument than the create form's:
+   it takes what room the row has, up to a readable width, and no more */
 .changer .dd {
-  max-width: 12rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 24rem;
 }
 
 .changer .dd-trigger {
   font-size: 0.85rem;
   padding: 0.6rem 0.1rem;
-}
-
-.changer .dd-trigger,
-.changer .dd-option {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* phones: 16px so iOS never zooms the page on focus */
@@ -1371,8 +1327,8 @@ body.in-create .lobby {
 /* ── phones: everything left, art re-framed onto its calm side ─────────── */
 
 @media (max-width: 899px) {
-  body.skin-moody,
-  body.skin-lobby {
+  /* the dusk window's traveller and sky sit centre-left; crop toward them */
+  body {
     --art-pos: 32% center;
   }
 

@@ -11,12 +11,13 @@ four from 2026-08-15 evening at 1672px. They are not upscaled to match —
 upscaling adds no detail and only costs bytes. MD5s pinned so the committed
 bytes are verifiable.
 
-Every slot gets its own illustration: no two screens in the app share a
-painting, so the lobby and each station are visually distinct. One deliberate
-exception stands: the lobby is borrowing the dusk window as its hero, so that
-painting is in use twice, and `platform-night.jpg` sits unused beneath
-`create-station.jpg` as a result. Point the lobby back at the night platform
-to resolve both at once (one `--art` line in `src/style.css`).
+**Current state (2026-08-18): one painting is in use.** `dusk-window.jpg` is
+the hero on the lobby, on `/new` and inside every station; nothing points at
+any other file here (except `og.jpg`, the link-preview card). The rest stay in
+the tree, unwired, and the "used for" column below records what each one was
+painted for so the per-scene art can be switched back on later: give each skin
+its own `--art` in `src/style.css` and restore `STATION_ART` in `src/main.ts`
+(see git history around this note).
 
 | file | scene | used for | md5 |
 |---|---|---|---|

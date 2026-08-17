@@ -7,6 +7,12 @@ Nothing here is broken today: when a file is absent the layer simply does not
 paint and the screen falls back to its vibe illustration. These are missing
 *distinctions*, not missing frames.
 
+> **As of 2026-08-18 the per-scene art is switched off.** The whole app wears
+> `dusk-window.jpg` as its one hero, `STATION_ART` is gone from `src/main.ts`
+> and every skin's `--art` in `src/style.css` has been collapsed into one
+> `:root` value. Everything below describes the per-scene wiring as it was and
+> as it can be again; it is not what the app does right now.
+
 ---
 
 ## Read this before generating anything
