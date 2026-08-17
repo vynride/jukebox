@@ -187,18 +187,28 @@ function routeSlug(): string | null {
  * station SLUG (lib/station-slug.ts). A file that has not landed yet simply
  * doesn't paint — the hero sits underneath as the fallback layer, so a missing
  * image is never a hole. Every station not listed here wears the hero.
+ *
+ * `pos` is the painting's own crop focus (its background-position) for when
+ * the viewport is narrower than the frame: the hero and the bus are quiet on
+ * the left and busy on the right, so the shared phone crop favours the left;
+ * a painting whose subject sits right says so here.
  */
-const STATION_ART: Record<string, string> = {
-  "nh-44-night-run": "bus-night.jpg", // the sleeper bus, one light on
-  // Hostel Room 204: waiting on a repaint (prompt in public/img/prompts.txt).
-  // Wired to the new filename so it appears the moment the file lands.
-  "hostel-room-204": "hostel-lamp.jpg"
+const STATION_ART: Record<string, { file: string; pos?: string }> = {
+  "nh-44-night-run": { file: "bus-night.jpg" }, // the sleeper bus, one light on
+  "hostel-room-204": { file: "hostel-lamp.jpg", pos: "72% center" } // the room made home, lamp on
 };
 
 function setStationArt(name: string | null): void {
-  const file = name ? STATION_ART[slugify(name)] : undefined;
-  if (file) document.body.style.setProperty("--station-art", `url("/img/${file}")`);
-  else document.body.style.removeProperty("--station-art");
+  const art = name ? STATION_ART[slugify(name)] : undefined;
+  const style = document.body.style;
+  if (art) {
+    style.setProperty("--station-art", `url("/img/${art.file}")`);
+    if (art.pos) style.setProperty("--station-art-pos", art.pos);
+    else style.removeProperty("--station-art-pos");
+  } else {
+    style.removeProperty("--station-art");
+    style.removeProperty("--station-art-pos");
+  }
 }
 
 /** Move to a path without navigating; repeat calls for the same path are no-ops. */

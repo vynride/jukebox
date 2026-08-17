@@ -11,12 +11,10 @@ paint and the screen falls back to its vibe illustration. These are missing
 > painting on the lobby, `/new` and every station; every skin's `--art` in
 > `src/style.css` is one `:root` value. Only two per-station layers are wired
 > in `STATION_ART` (`src/main.ts`): **NH-44 Night Run → `bus-night.jpg`** (the
-> sleeper bus, already in the tree) and **Hostel Room 204 → `hostel-lamp.jpg`**,
-> a repaint of the hostel scene that has NOT been painted yet — the old
-> `hostel-room.jpg` came out grimy and is no longer used. Its prompt is block 4
-> of `prompts.txt`; the station falls back to the hero until the file lands.
-> Everything below describes the fuller per-scene wiring as it was and as it
-> can be again.
+> sleeper bus) and **Hostel Room 204 → `hostel-lamp.jpg`** (the 2026-08-18
+> repaint, painted from block 4 of `prompts.txt`; the old `hostel-room.jpg`
+> came out grimy and is no longer used). Everything below describes the fuller
+> per-scene wiring as it was and as it can be again.
 
 ---
 

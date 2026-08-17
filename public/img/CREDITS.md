@@ -14,9 +14,9 @@ bytes are verifiable.
 **Current state (2026-08-18).** `dusk-window.jpg` is the hero on the lobby,
 on `/new` and inside every station. On top of it, two stations wear their own
 layer (`STATION_ART` in `src/main.ts`): NH-44 Night Run wears `bus-night.jpg`,
-and Hostel Room 204 is wired to `hostel-lamp.jpg`, a repaint that has not been
-painted yet (prompt: block 4 of `prompts.txt`; the old `hostel-room.jpg` was
-too grimy and is unused). `og.jpg` is the link-preview card. Everything else
+and Hostel Room 204 wears `hostel-lamp.jpg`, the 2026-08-18 repaint (the old
+`hostel-room.jpg` was too grimy and is unused). `og.jpg` is the link-preview
+card. Everything else
 below stays in the tree, unwired; the "used for" column records what each was
 painted for so it can be switched back on (one `--art` per skin in
 `src/style.css`, or an entry in `STATION_ART`).
@@ -30,7 +30,8 @@ painted for so it can be switched back on (one `--art` per skin in
 | `create-station.jpg` | empty platform bench under one sodium lamp: bedroll and steel tiffin waiting, open night sky to the right | the `/new` create view | `e8644ba9948e0a88b110c59885f3d039` |
 | `coach-aisle.jpg` | second-class compartment at dusk, seen down the aisle: exam guidebooks roped to the rack, steel trunks, thermos on the ledge | station **Kota Express** | `d013bf55cced5018e9aba52eba450f6a` |
 | `dhaba-night.jpg` | highway dhaba at 2am: charpais under one bare bulb, tea pan steaming, a decorated truck pulling out | station **NH-44 Night Run** | `a5a6d078c2a2c94ea6c12356628e6094` |
-| `hostel-room.jpg` | bare hostel room on the first night: iron cot, unopened suitcase, bucket, rain on the window | station **Hostel Room 204** | `00db19b8a7c49f9c95b6579f6e490cff` |
+| `hostel-room.jpg` | bare hostel room on the first night: iron cot, unopened suitcase, bucket, rain on the window | none — replaced by `hostel-lamp.jpg` (too grimy) | `00db19b8a7c49f9c95b6579f6e490cff` |
+| `hostel-lamp.jpg` | the hostel room made home: cream wall over a blue dado, postcards, garlanded deity print, fairy bulbs, shelf of dabbas and a radio, desk lamp on, traveller on the cot looking at the rain (2026-08-18, 1672px) | station **Hostel Room 204** | `16939aa596cc6d2d71bc7385426d08aa` |
 
 ## Wired, waiting on the art
 

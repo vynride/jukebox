@@ -118,7 +118,8 @@ body::before {
     var(--station-art, none),
     var(--art);
   background-size: auto, cover, cover;
-  background-position: center, var(--art-pos), var(--art-pos);
+  /* the station layer may carry its own crop focus (STATION_ART in main.ts) */
+  background-position: center, var(--station-art-pos, var(--art-pos)), var(--art-pos);
 }
 
 /* the outgoing illustration, held on top and faded out so a join reads as
