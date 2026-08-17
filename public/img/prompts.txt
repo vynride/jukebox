@@ -126,36 +126,45 @@ ornament, sun-bleached paint. Muted, filmic, never glossy. A faceless
 traveller may appear, always turned away, in silhouette or cropped, never a
 rendered face.
 
-Scene: a small, tidy hostel room on the first night away from home. Smooth,
-freshly whitewashed walls, clean and plain. One iron cot made up neatly with a
-bright block-printed cotton bedsheet packed from home, a folded razai at its
-foot. A small wooden study table under the window with one warm desk lamp
-switched on — the only light in the room — a stack of new books, a steel
-tiffin and a glass of chai beside it. A steel trunk pushed under the cot. A
-cotton kurta hung on a single hook. The window is open on the night: soft
-drizzle, warm orange streetlight outside, a thin curtain lifting a little in
-the breeze. The traveller sits on the edge of the cot with their back to us,
-cropped at the shoulders, looking toward the window. Everything is swept and
-cared for; the room is quiet, warm and a little too tidy, the way a room is
-before it has been lived in.
+Scene: a small, tidy hostel room on the first night away from home, already
+made a little bit home. Smooth, freshly painted walls: cream above, a crisp
+railway-blue dado band along the lower wall, clean edges, no marks. The walls
+are lived-on, not bare: a row of postcards and hill-town photographs pinned
+neatly above the cot (landscapes only, no faces); a small framed picture of a
+deity with a fresh marigold garland; a round mirror with a bindi stuck to its
+corner; a wooden wall shelf holding steel dabbas, a water bottle and a
+transistor radio; a string of small warm bulbs looped along the wall at
+picture height; a hook rail with a kurta, a towel and a cloth bag; a cricket
+bat leaning in the corner. One iron cot made up neatly with a bright
+block-printed cotton bedsheet packed from home, a folded razai at its foot. A
+small wooden study table under the window with one warm desk lamp switched on
+— the main light in the room — a stack of new books, a steel tiffin and a
+glass of chai beside it. A steel trunk pushed under the cot. The window is
+open on the night: soft drizzle, warm orange streetlight outside, a thin
+curtain lifting a little in the breeze. The traveller sits on the edge of the
+cot with their back to us, cropped at the shoulders, looking toward the
+window. Everything is swept, cared for and warm; a room being made one's own,
+not a room being endured.
 
-Composition: keep the top third of the frame quiet across the full width —
-plain, softly lit wall and ceiling, no objects. Also keep the left third
-calm: wall only, the lamp's glow just reaching it. Put the cot, the table,
-the lamp and the window in the lower right two thirds. Type will be placed
-over the top left.
+Composition: keep the top fifth of the frame quiet across the full width —
+plain, softly lit wall and ceiling, nothing pinned that high; the postcards,
+shelf and bulbs sit at picture height, in the middle band. Keep the left
+third calmer than the right: dado band and one or two postcards only, the
+lamp's glow just reaching it. Put the cot, the table, the lamp, the shelf and
+the window in the right two thirds. Type will be placed over the top left.
 
 Palette: ticket cream #f5ecd8, deep night #0b0e1a, lamp amber #f0a23a,
-railway blue #1f4e8c (the bedsheet print), rust red #b8452b.
+railway blue #1f4e8c (the dado band and the bedsheet print), rust red
+#b8452b, marigold #f2c230.
 
 No grime, no damp stains, no peeling paint, no cracked plaster, no dirt, no
-clutter on the floor, no bare bulb. No text, no lettering, no signage copy, no
-watermark, no logo. No faces. No glassy 3D render, no neon purple, no lens
-flare, no HDR sheen. 16:9.
+clutter on the floor, no bare bulb, no empty walls. No text, no lettering, no
+signage copy, no watermark, no logo. No faces. No glassy 3D render, no neon
+purple, no lens flare, no HDR sheen. 16:9.
 
   Keep distinct from rain-window.jpg, which is rain seen from a TRAIN window
   seat, and from the old hostel-room.jpg, which was bare and run-down. This
-  one is a still room, lamp-lit, neat, and warm.
+  one is a still room, lamp-lit, neat, warm, and its walls are full.
 
 
 ---------------------------------------------------------------------------

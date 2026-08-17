@@ -17,7 +17,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { slugify } from "../lib/station-slug";
 // Catalog rules (your music wins; stations start somewhere random) live in
 // lib/ so they are testable without a filesystem.
-import { nextTrackId, preferCassettes, randomTrackId } from "../lib/catalog";
+import { nextTrackId, preferCassettes, randomTrackId, titleFromFilename } from "../lib/catalog";
 // Listener names are sanitised HERE as well as on the client: the client is
 // where a name is typed, but it is not where it can be trusted.
 import { sanitizeName } from "../lib/listener-name";
@@ -51,13 +51,6 @@ interface Track {
 }
 
 const AUDIO_EXTENSIONS = new Set([".mp3", ".ogg", ".wav", ".m4a", ".flac"]);
-
-function titleFromFilename(file: string): string {
-  return file
-    .replace(extname(file), "")
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
 
 function scanTracks(): Track[] {
   const tracks: Track[] = [];

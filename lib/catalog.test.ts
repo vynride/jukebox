@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextTrackId, preferCassettes, randomTrackId, RANDOM_TRACK_ID } from "./catalog";
+import { nextTrackId, preferCassettes, randomTrackId, RANDOM_TRACK_ID, titleFromFilename } from "./catalog";
 
 const committed = (id: string) => ({ id, kind: "committed" as const });
 const cassette = (id: string) => ({ id, kind: "cassette" as const });
@@ -78,5 +78,32 @@ describe("nextTrackId", () => {
 
   it("returns an empty id for an empty catalog", () => {
     expect(nextTrackId([], "anything", () => 0)).toBe("");
+  });
+});
+
+describe("titleFromFilename", () => {
+  it("shows 'Artist - Title' files as artist and title, case kept", () => {
+    expect(titleFromFilename("Elvis Presley - Can't Help Falling in Love.m4a")).toBe(
+      "Elvis Presley — Can't Help Falling in Love"
+    );
+    expect(titleFromFilename("The Local Train - Choo Lo.m4a")).toBe("The Local Train — Choo Lo");
+  });
+
+  it("keeps parenthetical detail on the title side", () => {
+    expect(titleFromFilename("Prateek Kuhad - Kasoor (Acoustic).m4a")).toBe("Prateek Kuhad — Kasoor (Acoustic)");
+  });
+
+  it("title-cases the committed kebab-case loops", () => {
+    expect(titleFromFilename("harmonium-drift.mp3")).toBe("Harmonium Drift");
+    expect(titleFromFilename("bombay-90s-groove.mp3")).toBe("Bombay 90s Groove");
+  });
+
+  it("turns underscores into spaces and leaves a hand-cased name alone", () => {
+    expect(titleFromFilename("Tum_Jab_Paas.m4a")).toBe("Tum Jab Paas");
+    expect(titleFromFilename("Ud-daa Punjab.m4a")).toBe("Ud-daa Punjab");
+  });
+
+  it("only strips the last extension", () => {
+    expect(titleFromFilename("Amit Trivedi - Nayan Tarse (Dev.D).m4a")).toBe("Amit Trivedi — Nayan Tarse (Dev.D)");
   });
 });

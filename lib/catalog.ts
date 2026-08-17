@@ -61,3 +61,27 @@ export function nextTrackId(
   if (others.length === 0) return currentId;
   return randomTrackId(others, random);
 }
+
+/**
+ * The title a track shows, derived from its filename (there is no tag parser
+ * on the server, on purpose).
+ *
+ *   - `Artist - Title.m4a`  → "Artist — Title": the media/ convention. Case
+ *     is kept as written, so "Can't" stays "Can't"; underscores become spaces.
+ *   - `harmonium-drift.mp3` → "Harmonium Drift": the committed loops are
+ *     kebab-case, so hyphens become spaces and words are capitalised. Only a
+ *     name with no capitals at all is treated this way — a file someone
+ *     named by hand is shown the way they wrote it.
+ */
+export function titleFromFilename(file: string): string {
+  const base = file
+    .replace(/\.[^.]+$/, "")
+    .replace(/_+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/ - /.test(base)) return base.replace(/ - /g, " — ");
+  if (!/[A-Z]/.test(base)) {
+    return base.replace(/-+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  return base;
+}
