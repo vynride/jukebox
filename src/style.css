@@ -1205,12 +1205,19 @@ body.in-create .lobby {
 
 /* A strip across the bottom, on the footer, in the same night paper as the
    panels: it stays up on the lobby AND in a station until dismissed, because
-   its second line only makes sense once you are inside one. */
+   its second line only makes sense once you are inside one.
+
+   Set in Karla, not the mono: this is two sentences of prose, and the mono is
+   for readouts. Two equal columns — the idea, then how to see it — and the
+   button as a third, all on one baseline-ish row on a wide screen. */
 .intro {
-  display: flex;
+  display: grid;
+  /* the idea gets a little more room than the instruction */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem 2rem;
-  padding: 0.7rem var(--gutter);
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  row-gap: 0.6rem;
+  padding: 0.85rem var(--gutter) 0.9rem;
   border-top: 2px solid var(--accent);
   background: var(--overlay-bg);
   -webkit-backdrop-filter: blur(var(--overlay-blur));
@@ -1228,75 +1235,98 @@ body.in-create .lobby {
   display: none;
 }
 
-.intro-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 62rem;
+.intro-lead,
+.intro-try {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 38rem;
+  text-wrap: pretty;
 }
 
 .intro-lead {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.55;
+  font-weight: 500;
   color: var(--paper);
 }
 
 .intro-lead strong {
-  font-weight: 400;
-  border-bottom: 1.5px solid var(--accent);
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .intro-try {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  line-height: 1.55;
+  font-weight: 400;
   color: var(--paper-soft);
-  margin-top: 0.3rem;
+}
+
+.intro-try-label {
+  font-weight: 700;
+  color: var(--paper);
 }
 
 .intro-dismiss {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--paper);
-  background: none;
-  border: 1px solid var(--rule);
-  padding: 0 0.9rem;
+  justify-self: end;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  padding: 0 1.1rem;
   min-height: 44px;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: filter 0.2s ease, transform 0.2s ease;
 }
 
 .intro-dismiss:hover,
 .intro-dismiss:focus-visible {
   outline: none;
-  color: var(--accent);
-  border-color: var(--accent);
+  filter: brightness(1.08);
 }
 
-/* phones: tighter type, and the button tucks under the text on the right */
-@media (max-width: 560px) {
+.intro-dismiss:active {
+  transform: translateY(1px);
+}
+
+/* narrower: the two sentences stack in one column, the button sits beside
+   them; phones: everything in one column, tighter, button under the text */
+@media (max-width: 1100px) {
   .intro {
-    flex-wrap: wrap;
-    gap: 0.4rem 1rem;
-    padding: 0.55rem var(--gutter) 0.5rem;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .intro-lead {
-    font-size: 0.74rem;
-    line-height: 1.45;
-  }
-
+  .intro-lead,
   .intro-try {
-    font-size: 0.7rem;
-    line-height: 1.45;
-    margin-top: 0.2rem;
+    max-width: none;
   }
 
   .intro-dismiss {
-    margin-left: auto;
-    min-height: 38px;
-    font-size: 0.72rem;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.45rem;
+    padding: 0.7rem var(--gutter) 0.65rem;
+  }
+
+  .intro-lead,
+  .intro-try {
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .intro-dismiss {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    min-height: 40px;
+    margin-top: 0.15rem;
   }
 }
 
