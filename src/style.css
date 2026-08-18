@@ -20,8 +20,8 @@
    the left edge (`--face-inset: 0`) on every skin.
 
    Type: Anton for the wordmark and every station name (destination-board
-   energy), lowercase mono for everything else. No cards, no pill buttons,
-   no tracked-caps small text. Yatra One stays loaded as the Devanagari face
+   energy), Karla for everything else — labels, readouts, fine print. No
+   cards, no pill buttons, no tracked-caps small text. Yatra One stays loaded as the Devanagari face
    (it only downloads if Devanagari is actually rendered, per unicode-range).
    ─────────────────────────────────────────────────────────────────────────── */
 
@@ -59,7 +59,8 @@
   --font-board: "Anton", "Arial Narrow", Impact, sans-serif;
   --font-deva: "Yatra One", serif;
   --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* every label, readout and line of small print: Karla, never a mono */
+  --font-ui: var(--font-body);
 
   --paper: #f5ecd8;
   --paper-soft: rgba(245, 236, 216, 0.72);
@@ -158,7 +159,7 @@ body::before {
   position: fixed;
   top: 1rem;
   z-index: 5;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   color: var(--paper);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   display: flex;
@@ -172,6 +173,7 @@ body::before {
 
 .wall-clock {
   font-size: 1rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -301,8 +303,8 @@ body::before {
 .tagline {
   display: inline-block;
   margin-top: 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
   color: var(--paper-soft);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   background-image: linear-gradient(100deg, transparent 1.5%, var(--accent) 1.5% 98.5%, transparent 98.5%);
@@ -344,8 +346,8 @@ body::before {
 }
 
 .now-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
   color: var(--paper-soft);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
@@ -402,7 +404,7 @@ body::before {
   flex-wrap: wrap;
   gap: 0.2rem 0.55rem;
   margin-top: 0.55rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
@@ -415,7 +417,7 @@ body::before {
 }
 
 .listeners {
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: var(--paper-soft);
   margin-left: 0.35rem;
 }
@@ -460,8 +462,8 @@ body::before {
   display: flex;
   align-items: baseline;
   gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
   color: var(--paper-soft);
   flex: 1 1 14rem;
   min-width: 0;
@@ -469,8 +471,8 @@ body::before {
 }
 
 .changer select {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
   color: var(--paper);
   background-color: transparent;
   border: 0;
@@ -497,8 +499,8 @@ body::before {
 }
 
 .leave-link {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
   color: var(--paper-soft);
   background: none;
   border: 0;
@@ -589,8 +591,8 @@ body.in-create .lobby {
   display: flex;
   align-items: baseline;
   gap: 0.8rem;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
   color: var(--paper-soft);
   margin-bottom: 0.4rem;
 }
@@ -709,13 +711,13 @@ body.in-create .lobby {
 }
 
 .lineup-plus {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 1.1em;
   line-height: 1;
 }
 
 .lineup-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 0.45em;
   margin-left: 0.35em;
   vertical-align: super;
@@ -723,8 +725,8 @@ body.in-create .lobby {
 }
 
 .lineup-meta {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
   color: var(--paper-soft);
   margin-left: auto;
   white-space: nowrap;
@@ -755,8 +757,8 @@ body.in-create .lobby {
 .create-blurb {
   margin-top: 0.9rem;
   max-width: 32rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
   line-height: 1.6;
   color: var(--paper-soft);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
@@ -804,8 +806,8 @@ body.in-create .lobby {
 }
 
 .form-help {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
   color: var(--paper-soft);
   margin-bottom: 0.9rem;
 }
@@ -823,14 +825,14 @@ body.in-create .lobby {
 }
 
 .field-label {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
   color: var(--paper-soft);
 }
 
 .form-fields input,
 .form-fields select {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 1rem; /* ≥16px: no iOS zoom-on-focus */
   color: var(--paper);
   background: transparent;
@@ -920,7 +922,7 @@ body.in-create .lobby {
   justify-content: space-between;
   gap: 0.6rem;
   width: 100%;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 1rem; /* ≥16px: no iOS zoom-on-focus */
   text-align: left;
   color: var(--paper);
@@ -1021,7 +1023,7 @@ body.in-create .lobby {
 
 .dd-option {
   position: relative;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 0.92rem;
   line-height: 1.3;
   color: var(--paper-soft);
@@ -1087,7 +1089,7 @@ body.in-create .lobby {
 }
 
 .changer .dd-trigger {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   padding: 0.6rem 0.1rem;
 }
 
@@ -1163,8 +1165,8 @@ body.in-create .lobby {
 }
 
 .who {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
   color: var(--paper-soft);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   padding-bottom: 0.12em;
@@ -1178,8 +1180,9 @@ body.in-create .lobby {
 }
 
 .sync-readout {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
   color: var(--paper-soft);
   white-space: nowrap;
 }
@@ -1201,23 +1204,16 @@ body.in-create .lobby {
   }
 }
 
-/* ── first run: the one thing nobody discovers on their own ─────────────── */
+/* ── first run: the one line that says what this is ─────────────────────── */
 
-/* A strip across the bottom, on the footer, in the same night paper as the
-   panels: it stays up on the lobby AND in a station until dismissed, because
-   its second line only makes sense once you are inside one.
-
-   Set in Karla, not the mono: this is two sentences of prose, and the mono is
-   for readouts. Two equal columns — the idea, then how to see it — and the
-   button as a third, all on one baseline-ish row on a wide screen. */
+/* A thin strip across the bottom, on the footer, in the same night paper as
+   the panels: one sentence and a "got it", up on the lobby and in a station
+   alike until dismissed. */
 .intro {
-  display: grid;
-  /* the idea gets a little more room than the instruction */
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  column-gap: clamp(1.5rem, 4vw, 3.5rem);
-  row-gap: 0.6rem;
-  padding: 0.85rem var(--gutter) 0.9rem;
+  gap: 0.5rem 1.5rem;
+  padding: 0.45rem var(--gutter);
   border-top: 2px solid var(--accent);
   background: var(--overlay-bg);
   -webkit-backdrop-filter: blur(var(--overlay-blur));
@@ -1235,18 +1231,15 @@ body.in-create .lobby {
   display: none;
 }
 
-.intro-lead,
-.intro-try {
-  font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.5;
-  max-width: 38rem;
-  text-wrap: pretty;
-}
-
 .intro-lead {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-ui);
   font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.45;
   color: var(--paper);
+  text-wrap: pretty;
 }
 
 .intro-lead strong {
@@ -1254,27 +1247,17 @@ body.in-create .lobby {
   color: var(--accent);
 }
 
-.intro-try {
-  font-weight: 400;
-  color: var(--paper-soft);
-}
-
-.intro-try-label {
-  font-weight: 700;
-  color: var(--paper);
-}
-
 .intro-dismiss {
-  justify-self: end;
-  font-family: var(--font-body);
+  flex: none;
+  font-family: var(--font-ui);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   letter-spacing: 0.02em;
   color: var(--accent-ink);
   background: var(--accent);
   border: 0;
-  padding: 0 1.1rem;
-  min-height: 44px;
+  padding: 0 0.9rem;
+  min-height: 34px;
   cursor: pointer;
   transition: filter 0.2s ease, transform 0.2s ease;
 }
@@ -1289,44 +1272,10 @@ body.in-create .lobby {
   transform: translateY(1px);
 }
 
-/* narrower: the two sentences stack in one column, the button sits beside
-   them; phones: everything in one column, tighter, button under the text */
-@media (max-width: 1100px) {
-  .intro {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .intro-lead,
-  .intro-try {
-    max-width: none;
-  }
-
-  .intro-dismiss {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-  }
-}
-
 @media (max-width: 560px) {
-  .intro {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.45rem;
-    padding: 0.7rem var(--gutter) 0.65rem;
-  }
-
-  .intro-lead,
-  .intro-try {
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
-
-  .intro-dismiss {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    min-height: 40px;
-    margin-top: 0.15rem;
+  .intro-lead {
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
 }
 
@@ -1339,8 +1288,8 @@ body.in-create .lobby {
 
 .name-btn,
 .name-input {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
   color: var(--paper);
   background: none;
   border: 0;
@@ -1376,8 +1325,8 @@ body.in-create .lobby {
 }
 
 .event {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
   color: var(--paper-soft);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
   padding: 0.12rem 0;
@@ -1402,8 +1351,8 @@ body.in-create .lobby {
 
 .footer {
   padding: 0.5rem var(--gutter);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
   color: var(--paper-soft);
   background: rgba(8, 10, 20, 0.6);
   overflow: hidden;
