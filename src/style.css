@@ -101,7 +101,8 @@ body {
   color: var(--paper);
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 0 var(--gutter) 4.5rem;
+  /* clears the dock (footer + first-run strip) plus a breath */
+  padding: 0 var(--gutter) calc(var(--dock-h, 2.2rem) + 2.3rem);
   overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
 }
@@ -1202,22 +1203,41 @@ body.in-create .lobby {
 
 /* ── first run: the one thing nobody discovers on their own ─────────────── */
 
+/* A strip across the bottom, on the footer, in the same night paper as the
+   panels: it stays up on the lobby AND in a station until dismissed, because
+   its second line only makes sense once you are inside one. */
 .intro {
-  border-left: 2px solid var(--accent);
-  padding: 0.1rem 0 0.1rem 0.9rem;
-  margin-bottom: 1.4rem;
-  max-width: 34rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 0.7rem var(--gutter);
+  border-top: 2px solid var(--accent);
+  background: var(--overlay-bg);
+  -webkit-backdrop-filter: blur(var(--overlay-blur));
+  backdrop-filter: blur(var(--overlay-blur));
   animation: rise-in 0.5s ease both;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .intro {
+    background: rgba(8, 10, 20, 0.9);
+  }
 }
 
 .intro[hidden] {
   display: none;
 }
 
+.intro-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 62rem;
+}
+
 .intro-lead {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  line-height: 1.65;
+  line-height: 1.55;
   color: var(--paper);
 }
 
@@ -1229,27 +1249,55 @@ body.in-create .lobby {
 .intro-try {
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--paper-soft);
-  margin-top: 0.55rem;
+  margin-top: 0.3rem;
 }
 
 .intro-dismiss {
+  flex: none;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--paper-soft);
+  font-size: 0.74rem;
+  color: var(--paper);
   background: none;
-  border: 0;
-  padding: 0.5rem 0 0;
+  border: 1px solid var(--rule);
+  padding: 0 0.9rem;
   min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
   cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .intro-dismiss:hover,
 .intro-dismiss:focus-visible {
+  outline: none;
   color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* phones: tighter type, and the button tucks under the text on the right */
+@media (max-width: 560px) {
+  .intro {
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    padding: 0.55rem var(--gutter) 0.5rem;
+  }
+
+  .intro-lead {
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+
+  .intro-try {
+    font-size: 0.7rem;
+    line-height: 1.45;
+    margin-top: 0.2rem;
+  }
+
+  .intro-dismiss {
+    margin-left: auto;
+    min-height: 38px;
+    font-size: 0.72rem;
+  }
 }
 
 /* ── the footer's name, which is also the rename control ───────────────── */
@@ -1292,7 +1340,7 @@ body.in-create .lobby {
   padding: 0;
   position: fixed;
   left: var(--gutter);
-  bottom: 2.5rem;
+  bottom: calc(var(--dock-h, 2.2rem) + 0.3rem);
   max-width: min(16rem, calc(100vw - 2 * var(--gutter)));
   z-index: 4;
 }
@@ -1309,13 +1357,20 @@ body.in-create .lobby {
   color: var(--paper);
 }
 
-/* ── footer: fine print ────────────────────────────────────────────────── */
+/* ── the dock: footer, and the first-run strip on top of it ────────────── */
 
-.footer {
+/* Fixed to the bottom edge; its measured height is published as --dock-h
+   (src/main.ts) so the page's bottom padding and the event log clear it
+   whatever the strip wraps to. */
+.dock {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
+  z-index: 6;
+}
+
+.footer {
   padding: 0.5rem var(--gutter);
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -1324,7 +1379,6 @@ body.in-create .lobby {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  z-index: 6;
 }
 
 /* ── phones: everything left, art re-framed onto its calm side ─────────── */

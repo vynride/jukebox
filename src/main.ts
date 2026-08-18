@@ -558,12 +558,20 @@ setListenerName(localStorage.getItem("gsd-name") ?? generateName());
 nameBtn.addEventListener("click", beginRename);
 
 // The intro earns its place exactly once: the sync is invisible until you
-// have opened a second window, and nobody discovers that on their own.
+// have opened a second window, and nobody discovers that on their own. It is
+// a strip on the bottom dock, so it stays up in a station too.
 if (!localStorage.getItem("gsd-intro-seen")) introEl.hidden = false;
 $("intro-dismiss").addEventListener("click", () => {
   introEl.hidden = true;
   localStorage.setItem("gsd-intro-seen", "1");
 });
+
+// The dock's height changes with the strip (shown, dismissed, wrapped on a
+// phone); publish it so the page padding and the event log always clear it.
+const dockEl = $("dock");
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--dock-h", `${dockEl.offsetHeight}px`);
+}).observe(dockEl);
 
 // Cold load straight onto /new renders the create view in place, same as
 // /s/<slug> renders the joined one.

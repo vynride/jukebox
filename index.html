@@ -102,20 +102,6 @@
       <section id="lobby" class="lobby">
         <div class="lobby-panel overlay">
           <div class="lobby-col">
-            <!-- Shown once, then remembered. The second line is the point: the
-                 sync is invisible until you have two windows open. -->
-            <div id="intro" class="intro" hidden>
-              <p class="intro-lead">
-                Every station plays one track, and everyone tuned in hears the
-                <strong>same moment of it at the same instant</strong> — not the same
-                playlist, the same second.
-              </p>
-              <p class="intro-try">
-                Open a station, then open this page in a second window and join it too.
-                The counters under the name will tick together.
-              </p>
-              <button id="intro-dismiss" class="intro-dismiss" type="button">got it</button>
-            </div>
             <p class="rulehead">stations playing now</p>
             <ul id="station-list" class="lineup"></ul>
           </div>
@@ -158,11 +144,30 @@
 
     <ul id="event-log" class="event-log" aria-live="polite"></ul>
 
-    <footer class="footer">
-      <span id="conn-status" class="conn-status">connecting…</span>
-      <span class="you">you are
-        <button id="name-btn" class="name-btn" type="button" title="click to rename yourself">…</button>
-      </span>
-    </footer>
+    <!-- The bottom dock: the first-run strip (shown once, then remembered —
+         the second line is the point: the sync is invisible until you have two
+         windows open) sitting on the footer's fine print. -->
+    <div id="dock" class="dock">
+      <div id="intro" class="intro" hidden>
+        <div class="intro-text">
+          <p class="intro-lead">
+            Every station plays one track, and everyone tuned in hears the
+            <strong>same moment of it at the same instant</strong> — not the same
+            playlist, the same second.
+          </p>
+          <p class="intro-try">
+            Open a station, then open this page in a second window and join it too.
+            The counters under the name will tick together.
+          </p>
+        </div>
+        <button id="intro-dismiss" class="intro-dismiss" type="button">got it</button>
+      </div>
+      <footer class="footer">
+        <span id="conn-status" class="conn-status">connecting…</span>
+        <span class="you">you are
+          <button id="name-btn" class="name-btn" type="button" title="click to rename yourself">…</button>
+        </span>
+      </footer>
+    </div>
   </body>
 </html>
